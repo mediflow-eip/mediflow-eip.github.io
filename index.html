@@ -528,6 +528,23 @@ footer { background: var(--deep); }
 /* ---------- Croix de pharmacie ---------- */
 .final-l { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
 .cross { width: 150px; height: 150px; display: block; filter: drop-shadow(0 0 18px rgba(45, 212, 191, .45)); }
+
+/* ---------- Barre de navigation flottante ---------- */
+.nav { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding-top: 14px; pointer-events: none; transition: padding .4s var(--ease); }
+.nav .wrap { pointer-events: auto; position: relative; max-width: 1180px; padding-block: 10px; padding-left: 18px; padding-right: 10px; border-radius: 999px; background: rgba(4, 19, 17, 0); box-shadow: inset 0 0 0 1px rgba(234, 246, 244, 0); transition: background .4s var(--ease), box-shadow .4s var(--ease), padding .4s var(--ease), max-width .5s var(--ease); }
+.nav.scrolled { padding-top: 10px; }
+.nav.scrolled .wrap { max-width: 1040px; padding-block: 7px; background: rgba(6, 24, 22, .58); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(234, 246, 244, .12), 0 18px 50px -18px rgba(0, 0, 0, .55); }
+.nav nav { position: relative; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(234, 246, 244, .05); box-shadow: inset 0 0 0 1px rgba(234, 246, 244, .08); }
+.nav nav a { position: relative; z-index: 1; padding: 8px 16px; border-radius: 999px; color: rgba(234, 246, 244, .72); font-size: 15px; transition: color .3s; }
+.nav nav a:hover { background: transparent; color: #fff; }
+.nav nav a.on { color: #04110F; }
+.nav-ind { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px; background: linear-gradient(135deg, #CCFBF1, #5EEAD4); box-shadow: 0 6px 18px -6px rgba(94, 234, 212, .8); opacity: 0; transition: left .45s var(--ease), width .45s var(--ease), opacity .3s; }
+.nav-prog { position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #581C87, #881337, #14532D, #5EEAD4); transform-origin: left; transform: scaleX(var(--sp, 0)); opacity: 0; transition: opacity .4s; }
+.nav.scrolled .nav-prog { opacity: .9; }
+.nav .btn.sm { padding: 11px 18px; }
+.brand { padding: 4px 6px; }
+.hero .wrap { padding-top: 150px; }
+@media (max-width: 860px) { .nav { padding-top: 10px; } .nav .wrap { margin: 0 12px; padding-left: 12px; } .hero .wrap { padding-top: 120px; } }
 </style>
 </head>
 <body>
@@ -557,12 +574,14 @@ footer { background: var(--deep); }
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Mediflow, haut de page"><svg><use href="#i-logo"/></svg>Mediflow</a>
     <nav aria-label="Sections">
+      <span class="nav-ind" id="nav-ind" aria-hidden="true"></span>
       <a href="#trajet">Le trajet</a>
       <a href="#logiciels">Les logiciels</a>
       <a href="#demo">Démonstration</a>
       <a href="#securite">Sécurité</a>
     </nav>
     <a class="btn sm pri" href="#pilote">Devenir pilote</a>
+    <span class="nav-prog" id="nav-prog" aria-hidden="true"></span>
   </div>
 </header>
 
@@ -866,6 +885,29 @@ footer { background: var(--deep); }
 
   // Liens d'ancre : défilement doux en JS (scroll-behavior perturbe les mesures de l'épinglage)
   $$('a[href^="#"]').forEach(function (a) { a.addEventListener('click', function (e) { var id = a.getAttribute('href'); var el = id.length > 1 && document.getElementById(id.slice(1)); if (!el) return; e.preventDefault(); var y = el.getBoundingClientRect().top + window.scrollY - ($('.nav').offsetHeight || 0); window.scrollTo({ top: Math.max(0, y), behavior: REDUCE ? 'auto' : 'smooth' }); }); });
+
+
+  // ---------- Barre de navigation : verre au défilement, repère de section, progression ----------
+  (function () {
+    var nav = $('.nav'), ind = $('#nav-ind'), prog = $('#nav-prog'), links = $$('.nav nav a');
+    function onScroll() {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+      var h = document.documentElement.scrollHeight - window.innerHeight; prog.style.setProperty('--sp', h > 0 ? (window.scrollY / h).toFixed(4) : 0);
+    }
+    function mark(a) {
+      links.forEach(function (l) { l.classList.toggle('on', l === a); });
+      if (!a) { ind.style.opacity = '0'; return; }
+      ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px'; ind.style.opacity = '1';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    var cur = null;
+    function pick() {
+      var y = window.innerHeight * .4, found = null;
+      links.forEach(function (l) { var el = document.getElementById(l.getAttribute('href').slice(1)); if (!el) return; var r = el.getBoundingClientRect(); if (r.top <= y && r.bottom > y) found = l; });
+      if (found !== cur) { cur = found; mark(found); }
+    }
+    window.addEventListener('scroll', pick, { passive: true }); window.addEventListener('resize', function () { cur = null; pick(); }); pick();
+  })();
 
   // ---------- DataMatrix (illustratif, généré) ----------
   (function () {
