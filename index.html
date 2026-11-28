@@ -754,6 +754,36 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 /* Sections droites, pleine largeur (plus de coins arrondis au bord de l'écran) */
 .demo, .gains-sec, .trust { margin-top: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 .gains-sec { border-top: 1px solid var(--line); }
+
+/* ================= Visite en photos 360° ================= */
+.tour.pano .tour-track { height: auto; }
+.tour.pano .tour-stage { position: relative; height: min(88vh, 820px); }
+.tour.pano #tour-canvas, .tour.pano .hud-bar, .tour.pano .hud-hint { display: none; }
+#pano-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; cursor: grab; touch-action: pan-y; }
+#pano-canvas:active { cursor: grabbing; }
+.tour.pano #pano-canvas { display: block; }
+.pano-fade { position: absolute; inset: 0; background: #020D0C; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+.pano-fade.on { opacity: 1; }
+.hotspots { position: absolute; inset: 0; pointer-events: none; }
+.hs { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; color: #fff; font: 600 14px var(--f); }
+.hs .ring { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: rgba(2, 13, 12, .55); box-shadow: inset 0 0 0 2px #5EEAD4, 0 0 0 6px rgba(94, 234, 212, .18); transition: transform .2s; }
+.hs .ring svg { width: 24px; height: 24px; color: #5EEAD4; }
+.hs:hover .ring, .hs:focus-visible .ring { transform: scale(1.12); }
+.hs .ring::after { content: ""; position: absolute; width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(94, 234, 212, .6); animation: hsping 2s ease-out infinite; }
+@keyframes hsping { from { transform: scale(1); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+.hs .lab { padding: 5px 10px; border-radius: 8px; background: rgba(2, 13, 12, .8); box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .3); white-space: nowrap; }
+.hs.info .ring { width: 40px; height: 40px; background: rgba(15, 118, 110, .85); }
+.hs.info .ring::after { width: 40px; height: 40px; }
+.pano-nav { position: absolute; right: max(24px, env(safe-area-inset-right, 0px)); bottom: 28px; display: flex; gap: 8px; pointer-events: auto; }
+.pano-nav button { width: 46px; height: 46px; border-radius: 14px; border: 0; background: rgba(2, 13, 12, .8); color: #5EEAD4; box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .3); cursor: pointer; display: grid; place-items: center; }
+.pano-nav button:disabled { opacity: .35; cursor: default; }
+.pano-nav svg { width: 20px; height: 20px; }
+.pano-nav .prev svg { transform: rotate(180deg); }
+.pano-help { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); font-size: 13px; color: var(--on-deep-2); background: rgba(2, 13, 12, .7); padding: 6px 12px; border-radius: 999px; transition: opacity .5s; pointer-events: none; white-space: nowrap; }
+.tour:not(.pano) .pano-nav, .tour:not(.pano) .pano-help, .tour:not(.pano) .hotspots { display: none; }
+.tour.pano .hud-steps li { pointer-events: auto; cursor: pointer; }
+.tour.pano .hud-card { bottom: 28px; }
+@media (max-width: 860px) { .tour.pano .hud-card { bottom: 86px; } .pano-nav { bottom: 24px; right: 50%; transform: translateX(50%); } .hs .lab { font-size: 12px; } }
 </style>
 </head>
 <body>
@@ -862,6 +892,11 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
     <div class="tour-track" id="tour-track">
       <div class="tour-stage" id="tour-stage">
         <canvas id="tour-canvas" aria-hidden="true"></canvas>
+        <canvas id="pano-canvas" aria-label="Photo 360° : faites glisser pour regarder autour"></canvas>
+        <div class="hotspots" id="hotspots"></div>
+        <div class="pano-fade" id="pano-fade" aria-hidden="true"></div>
+        <span class="pano-help" id="pano-help">Faites glisser pour regarder autour · cliquez sur les flèches pour avancer</span>
+        <div class="pano-nav"><button type="button" class="prev" id="pano-prev" aria-label="Étape précédente"><svg><use href="#i-next"/></svg></button><button type="button" class="next" id="pano-next" aria-label="Étape suivante"><svg><use href="#i-next"/></svg></button></div>
         <div class="tour-vignette" aria-hidden="true"></div>
         <div class="hud" aria-live="polite">
           <div class="hud-floor"><span class="hud-lbl">Niveau</span><span class="hud-n mono" id="hud-n">−1</span><span class="hud-arrows" id="hud-arrows" aria-hidden="true"><i class="up"></i><i class="dn"></i></span></div>
@@ -1476,6 +1511,7 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
       { e: .8, c: '#14532D', tag: 'Mediflow Dose', h: 'L\'armoire du service est à jour.', p: 'Le service réceptionne le bac par scan : le stock de l\'armoire se met à jour. Sous le seuil, un réassort part tout seul.', d: 'Armoire Cardiologie · Paracétamol 34 / 20' },
       { e: 1.01, c: '#14532D', tag: 'Mediflow Dose', h: 'Le bon médicament, au bon patient.', p: 'Bracelet puis dose scannés : Mediflow vérifie les cinq « bons » et enregistre l\'administration, avec le lot.', d: 'MARTIN Lucie · 5 B conformes · 14:32' }
     ];
+    window.__tourST = ST;
     var card = $('#hud-card'), tag = $('#hud-tag'), steps = $$('#hud-steps li'), hn = $('#hud-n'), arrows = $('#hud-arrows'), bar = $('#hud-bar'), hint = $('#hud-hint');
     var curStep = 0, curLv = -1, swapT;
     function setStep(i) {
@@ -1493,7 +1529,7 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
     var p = scrollT(), vis = false, raf = null, t0 = performance.now();
     var total = tube.geometry.index ? tube.geometry.index.count : tube.geometry.attributes.position.count;
     function frame(now) {
-      raf = null; var tp = scrollT(); p += (tp - p) * (REDUCE ? 1 : .09); if (Math.abs(tp - p) < .0004) p = tp;
+      raf = null; if (window.__tour3dOff) return; var tp = scrollT(); p += (tp - p) * (REDUCE ? 1 : .09); if (Math.abs(tp - p) < .0004) p = tp;
       camAt(p);
       var lv = Math.max(-1, Math.min(3, Math.round(cam.position.y / 4) - 1));
       if (lv !== curLv) { arrows.className = 'hud-arrows ' + (lv > curLv ? 'up' : 'dn'); curLv = lv; hn.textContent = lv < 0 ? '−1' : String(lv); clearTimeout(arrows._t); arrows._t = setTimeout(function () { arrows.className = 'hud-arrows'; }, 900); }
@@ -1512,6 +1548,83 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
     document.addEventListener('visibilitychange', function () { if (!document.hidden && vis) start(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { renderer.render(scene, cam); });
     camAt(p); renderer.render(scene, cam);
+  })();
+
+
+  // ---------- Visite en photos 360° (activée quand les photos sont présentes dans tour/) ----------
+  // Réglages par photo : yaw = direction de départ (degrés), hotspots = flèches (yaw/pitch en degrés) vers l'étape suivante ou précédente.
+  var PANOS = [
+    { file: 'tour/1-pharmacie.jpg', yaw: 0, lv: '−1', go: [{ yaw: 30, pitch: -12, to: 1, label: 'Vers la préparation' }], info: [{ yaw: -20, pitch: -4, text: 'Étagère 3 · lot P2440' }] },
+    { file: 'tour/2-preparation.jpg', yaw: 0, lv: '−1', go: [{ yaw: 25, pitch: -12, to: 2, label: 'Vers l\'ascenseur' }, { yaw: 180, pitch: -12, to: 0, label: 'Pharmacie' }], info: [{ yaw: -15, pitch: -8, text: 'Bac BAC-0412 scellé' }] },
+    { file: 'tour/3-ascenseur.jpg', yaw: 0, lv: '3', go: [{ yaw: 0, pitch: -10, to: 3, label: 'Sortir au 3e étage' }, { yaw: 180, pitch: -12, to: 1, label: 'Préparation' }], info: [{ yaw: -30, pitch: 0, text: 'Bac isotherme · 4,3 °C' }] },
+    { file: 'tour/4-salle-de-soins.jpg', yaw: 0, lv: '3', go: [{ yaw: 40, pitch: -12, to: 4, label: 'Vers la chambre 214' }, { yaw: 180, pitch: -12, to: 2, label: 'Ascenseur' }], info: [{ yaw: -25, pitch: -2, text: 'Armoire · Paracétamol 34 / 20' }] },
+    { file: 'tour/5-chambre-214.jpg', yaw: 0, lv: '3', go: [{ yaw: 180, pitch: -12, to: 3, label: 'Salle de soins' }], info: [{ yaw: 10, pitch: -10, text: '5 B vérifiés · 14:32' }] }
+  ];
+  function startPano(T) {
+    var sec = $('#trajet'), cv = $('#pano-canvas'), hsBox = $('#hotspots'), fade = $('#pano-fade'), help = $('#pano-help');
+    sec.classList.add('pano'); window.__tour3dOff = true;
+    var r = new T.WebGLRenderer({ canvas: cv, antialias: true }); r.setClearColor(0x020D0C, 1);
+    var scene = new T.Scene(), cam = new T.PerspectiveCamera(75, 1, .1, 100);
+    var geo = new T.SphereGeometry(50, 64, 40); geo.scale(-1, 1, 1);
+    var mat = new T.MeshBasicMaterial({ color: 0xffffff }); scene.add(new T.Mesh(geo, mat));
+    var loader = new T.TextureLoader(), cache = {}, cur = -1, yaw = 0, pitch = 0, vy = 0, drag = null, idle = 0, vis = false, raf = null, fov = 75, fovT = 75;
+    function size() { var w = cv.clientWidth, h = cv.clientHeight; r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    function tex(i, cb) { if (cache[i]) return cb(cache[i]); loader.load(PANOS[i].file, function (t) { t.minFilter = T.LinearFilter; t.generateMipmaps = false; if (T.sRGBEncoding) t.encoding = T.sRGBEncoding; cache[i] = t; cb(t); }); }
+    function hotspots() {
+      var p = PANOS[cur]; hsBox.innerHTML = '';
+      p.go.concat(p.info).forEach(function (h) {
+        var b = document.createElement(h.to != null ? 'button' : 'span'); b.className = 'hs' + (h.to != null ? '' : ' info'); if (h.to != null) b.type = 'button';
+        b.innerHTML = '<span class="ring">' + (h.to != null ? '<svg><use href="#i-next"/></svg>' : '<svg><use href="#i-check"/></svg>') + '</span><span class="lab"></span>';
+        b.querySelector('.lab').textContent = h.label || h.text; b._h = h;
+        if (h.to != null) b.addEventListener('click', function () { go(h.to); });
+        hsBox.appendChild(b);
+      });
+    }
+    function placeHotspots() {
+      var w = cv.clientWidth, h = cv.clientHeight, v = new T.Vector3();
+      Array.prototype.forEach.call(hsBox.children, function (b) {
+        var hy = b._h.yaw * Math.PI / 180, hp = b._h.pitch * Math.PI / 180;
+        v.set(Math.sin(hy) * Math.cos(hp), Math.sin(hp), -Math.cos(hy) * Math.cos(hp)).multiplyScalar(10);
+        v.project(cam); var on = v.z < 1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15;
+        b.style.display = on ? '' : 'none'; if (on) { b.style.left = ((v.x + 1) / 2 * w) + 'px'; b.style.top = ((1 - v.y) / 2 * h) + 'px'; }
+      });
+    }
+    function setHud(i) {
+      var s = (window.__tourST || [])[i]; $$('#hud-steps li').forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('past', k < i); });
+      $('#hud-n').textContent = PANOS[i].lv;
+      if (s) { $('#hud-tag').style.setProperty('--c', s.c); $('#hud-tag span').textContent = s.tag; $('#hud-title').textContent = s.h; $('#hud-text').textContent = s.p; $('#hud-det').textContent = s.d; }
+      $('#pano-prev').disabled = i === 0; $('#pano-next').disabled = i === PANOS.length - 1;
+    }
+    function go(i) {
+      if (i === cur || i < 0 || i >= PANOS.length) return; var first = cur < 0;
+      fovT = 52; fade.classList.add('on');
+      tex(i, function (t) {
+        setTimeout(function () { mat.map = t; mat.needsUpdate = true; cur = i; yaw = PANOS[i].yaw * Math.PI / 180; pitch = 0; fov = 85; fovT = 75; hotspots(); setHud(i); fade.classList.remove('on'); start(); if (i + 1 < PANOS.length) tex(i + 1, function () {}); }, first || REDUCE ? 0 : 420);
+      });
+    }
+    cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch }; cv.setPointerCapture(e.pointerId); help.style.opacity = '0'; idle = 0; });
+    cv.addEventListener('pointermove', function (e) { if (!drag) return; var k = 0.0035 * (75 / fov); yaw = drag.yaw - (e.clientX - drag.x) * k; pitch = Math.max(-1.2, Math.min(1.2, drag.pitch + (e.clientY - drag.y) * k)); start(); });
+    cv.addEventListener('pointerup', function () { drag = null; }); cv.addEventListener('pointercancel', function () { drag = null; });
+    $('#pano-prev').addEventListener('click', function () { go(cur - 1); }); $('#pano-next').addEventListener('click', function () { go(cur + 1); });
+    $$('#hud-steps li').forEach(function (li, k) { li.addEventListener('click', function () { go(k); }); });
+    function frame(now) {
+      raf = null; idle++;
+      if (!drag && !REDUCE && idle > 180) yaw += .0007;
+      fov += (fovT - fov) * .12; cam.fov = fov; cam.updateProjectionMatrix();
+      cam.lookAt(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+      r.render(scene, cam); placeHotspots();
+      if (vis && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    function start() { if (!raf && vis) raf = requestAnimationFrame(frame); }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { vis = en[0].isIntersecting; start(); }).observe(sec); else vis = true;
+    var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { size(); start(); }, 120); });
+    size(); go(0);
+  }
+  (function () {
+    var T = window.THREE; if (!T || location.protocol === 'file:') return;
+    var probe = new Image();
+    probe.onload = function () { try { startPano(T); } catch (e) { $('#trajet').classList.remove('pano'); window.__tour3dOff = false; } };
+    probe.src = PANOS[0].file;
   })();
 
   // ---------- Animations liées au défilement ----------
