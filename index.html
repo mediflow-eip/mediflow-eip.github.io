@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Mediflow suit chaque médicament de la pharmacie jusqu'au patient : stock, transport et administration, avec une traçabilité complète.">
+<meta property="og:title" content="Mediflow · le circuit du médicament, tracé de bout en bout">
+<meta property="og:description" content="Quatre logiciels pour les établissements de santé : Core, Stock, Transit et Dose.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#041311">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='9' fill='%235EEAD4'/%3E%3Cpath d='M8 19c3-6 6-6 8-2s5 4 8-2' fill='none' stroke='%230B2523' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Mediflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : une seule ligne de flux traverse la page, de la pharmacie au patient.
+   Fond sarcelle profond pour l'ouverture et le trajet, papier gris-sarcelle pour le reste.
+   Charte Mediflow du 17/11/2026 : sarcelle, une couleur foncée par logiciel, alertes vives réservées, Atkinson Hyperlegible. */
+:root {
+  color-scheme: light;
+  --ink: #151C1C; --ink-2: #4F5D5D; --ink-3: #6B7B7B; --line: #DCE3E3; --paper: #F6F8F8; --card: #FFFFFF; --hover: #EDF1F1;
+  --deep: #0B2523; --deep-2: #0F302D; --deep-line: rgba(94, 234, 212, .16); --on-deep: #E6F2F0; --on-deep-2: #9FB9B5;
+  --sar: #0F766E; --sar-300: #5EEAD4; --sar-100: #CCFBF1; --sar-50: #F0FDFA; --sar-800: #115E59;
+  --core: #1D4ED8; --stock: #581C87; --transit: #881337; --dose: #14532D;
+  --err: #DC2626; --err-bg: #FEF2F2; --err-tx: #991B1B; --ok: #4A9A1E; --ok-bg: #F4FAEC; --ok-tx: #2E6312; --warn: #EA580C; --warn-bg: #FFF7ED; --warn-tx: #9A3412;
+  --f: "Atkinson Hyperlegible Next", Verdana, Arial, sans-serif;
+  --m: "Atkinson Hyperlegible Mono", Consolas, "Courier New", monospace;
+  --gut: max(16px, env(safe-area-inset-left, 0px));
+  --gut-r: max(16px, env(safe-area-inset-right, 0px));
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--f); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--deep); }
+a { color: inherit; }
+::selection { background: var(--sar-300); color: var(--deep); }
+:focus-visible { outline: 3px solid var(--sar-300); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut-r); }
+.mono { font-family: var(--m); }
+h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.08; letter-spacing: -.02em; }
+p { margin: 0; }
+
+/* ---------- Navigation ---------- */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: rgba(11, 37, 35, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--deep-line); color: var(--on-deep); }
+.nav .wrap { display: flex; align-items: center; gap: 22px; padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; color: var(--on-deep); }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.nav nav { display: flex; gap: 4px; margin-left: auto; }
+.nav nav a { text-decoration: none; font-size: 15px; font-weight: 600; color: var(--on-deep-2); padding: 8px 12px; border-radius: 10px; transition: color .2s, background .2s; }
+.nav nav a:hover { color: var(--on-deep); background: rgba(94, 234, 212, .08); }
+.btn { display: inline-flex; align-items: center; gap: 10px; font: 600 16px/1 var(--f); padding: 15px 22px; border-radius: 14px; text-decoration: none; border: 0; cursor: pointer; transition: background .25s, color .25s, box-shadow .25s; will-change: transform; }
+.btn svg { width: 18px; height: 18px; flex: none; transition: transform .3s var(--ease); }
+.btn:hover svg { transform: translateX(4px); }
+.btn.pri { background: var(--sar-300); color: var(--deep); box-shadow: 0 10px 30px -10px rgba(94, 234, 212, .6); }
+.btn.pri:hover { background: #8AF2E1; }
+.btn.ghost { background: transparent; color: var(--on-deep); box-shadow: inset 0 0 0 1.5px rgba(94, 234, 212, .4); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 1.5px var(--sar-300); }
+.btn.sm { padding: 10px 16px; font-size: 14px; border-radius: 11px; }
+.btn.dark { background: var(--ink); color: #fff; }
+@media (max-width: 860px) { .nav nav { display: none; } .nav .btn.sm { margin-left: auto; } }
+
+/* ---------- Ouverture ---------- */
+.hero { position: relative; background: var(--deep); color: var(--on-deep); overflow: hidden; isolation: isolate; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(70% 60% at 18% 45%, rgba(11, 37, 35, .92), rgba(11, 37, 35, .35) 60%, transparent); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr); gap: 48px; align-items: end; padding-block: 96px 72px; }
+.eyebrow { font-family: var(--m); font-size: 14px; color: var(--sar-300); display: inline-flex; gap: 10px; align-items: center; }
+.eyebrow i { width: 8px; height: 8px; border-radius: 2px; background: var(--sar-300); box-shadow: 0 0 0 4px rgba(94, 234, 212, .18); animation: blink 2.4s infinite; }
+@keyframes blink { 50% { box-shadow: 0 0 0 9px rgba(94, 234, 212, 0); } }
+.hero h1 { font-size: clamp(42px, 6.6vw, 92px); font-weight: 700; margin-top: 22px; letter-spacing: -.035em; line-height: .98; }
+.hero h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.hero h1 .w > span { display: inline-block; }
+.hero h1 em { font-style: normal; color: var(--sar-300); }
+.hero .lead { margin-top: 26px; font-size: clamp(18px, 1.6vw, 21px); color: var(--on-deep-2); max-width: 36em; }
+.hero .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
+.hero .proof { margin-top: 40px; display: flex; gap: 26px; flex-wrap: wrap; font-size: 14px; color: var(--on-deep-2); }
+.hero .proof b { display: block; font-family: var(--m); font-weight: 600; color: var(--on-deep); font-size: 15px; }
+.ticker { background: rgba(15, 48, 45, .72); border: 1px solid var(--deep-line); border-radius: 22px; padding: 18px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .6); min-width: 0; }
+.ticker .hd { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--on-deep-2); padding: 0 4px 12px; border-bottom: 1px solid var(--deep-line); }
+.ticker .hd b { color: var(--on-deep); font-weight: 600; font-size: 14px; }
+.live { display: inline-flex; align-items: center; gap: 6px; font-family: var(--m); font-size: 12px; color: var(--sar-300); }
+.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sar-300); animation: blink 1.6s infinite; }
+.tlist { list-style: none; margin: 0; padding: 0; height: 296px; overflow: hidden; position: relative; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.tlist li { display: grid; grid-template-columns: 50px 10px minmax(0, 1fr); gap: 10px; align-items: start; padding: 11px 4px; border-bottom: 1px solid rgba(94, 234, 212, .08); font-size: 14px; }
+.tlist .t { font-family: var(--m); color: var(--on-deep-2); font-size: 13px; padding-top: 1px; }
+.tlist .d { width: 10px; height: 10px; border-radius: 3px; margin-top: 5px; }
+.tlist b { font-weight: 600; color: var(--on-deep); display: block; }
+.tlist small { font-family: var(--m); font-size: 12px; color: var(--on-deep-2); }
+.tlist li.in { animation: tin .7s var(--ease); }
+@keyframes tin { from { opacity: 0; transform: translateY(-14px); } }
+@media (max-width: 900px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 64px 48px; gap: 36px; } }
+
+/* ---------- Bande défilante ---------- */
+.marquee { background: var(--deep); color: var(--on-deep); overflow: hidden; border-top: 1px solid var(--deep-line); padding-block: 22px; }
+.marquee .row { display: flex; gap: 48px; width: max-content; font-size: clamp(30px, 4.4vw, 58px); font-weight: 700; letter-spacing: -.02em; white-space: nowrap; will-change: transform; }
+.marquee .row span { display: inline-flex; align-items: center; gap: 48px; }
+.marquee .row span::after { content: ""; width: 14px; height: 14px; border-radius: 4px; background: var(--sar-300); }
+.marquee .row span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.3px rgba(94, 234, 212, .7); }
+
+/* ---------- Sections ---------- */
+section { position: relative; }
+.sec { padding-block: 120px; }
+.kicker { font-family: var(--m); font-size: 14px; color: var(--sar); display: flex; align-items: center; gap: 10px; }
+.kicker::before { content: ""; width: 26px; height: 2px; background: currentColor; }
+.sec h2 { font-size: clamp(34px, 4.6vw, 64px); font-weight: 700; margin-top: 18px; max-width: 16ch; }
+.sec .intro { margin-top: 20px; font-size: 19px; color: var(--ink-2); max-width: 40em; }
+@media (max-width: 700px) { .sec { padding-block: 80px; } }
+
+/* Les cinq mains */
+.hands { margin-top: 64px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; position: relative; }
+.hands::before { content: ""; position: absolute; left: 4%; right: 4%; top: 37px; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 18px); }
+.hands .fill { position: absolute; left: 4%; top: 37px; height: 2px; width: 92%; background: var(--sar); transform-origin: left; transform: scaleX(var(--p, 1)); }
+.hand { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hand .dot { width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center; background: var(--card); border: 1.5px solid var(--line); color: var(--ink); position: relative; z-index: 1; transition: transform .4s var(--ease), border-color .4s; }
+.hand .dot svg { width: 30px; height: 30px; }
+.hand:hover .dot { transform: translateY(-6px) rotate(-4deg); border-color: var(--sar); }
+.hand b { font-size: 18px; }
+.hand span { font-size: 15px; color: var(--ink-2); }
+.hand .n { font-family: var(--m); font-size: 13px; color: var(--ink-3); }
+.gap-note { margin-top: 48px; display: flex; gap: 16px; align-items: center; padding: 20px 24px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); max-width: 760px; font-size: 17px; }
+.gap-note svg { width: 26px; height: 26px; color: var(--sar); flex: none; }
+@media (max-width: 860px) { .hands { grid-template-columns: minmax(0, 1fr); gap: 22px; } .hands::before, .hands .fill { display: none; } .hand { flex-direction: row; align-items: center; gap: 16px; } .hand .dot { width: 60px; height: 60px; border-radius: 18px; } }
+
+/* ---------- Le trajet (épinglé sur ordinateur) ---------- */
+.story { background: var(--deep); color: var(--on-deep); overflow: hidden; }
+.story .head { padding-block: 110px 40px; }
+.story .kicker { color: var(--sar-300); }
+.story h2 { color: var(--on-deep); }
+.story .intro { color: var(--on-deep-2); }
+.pin { position: relative; }
+.rail { position: relative; height: 54px; margin-bottom: 26px; }
+.rail .track-line { position: absolute; left: 0; right: 0; top: 26px; height: 2px; background: rgba(94, 234, 212, .14); }
+.rail .prog { position: absolute; left: 0; top: 26px; height: 2px; width: 100%; background: linear-gradient(90deg, var(--stock), var(--transit), var(--dose), var(--sar-300)); transform-origin: left; transform: scaleX(var(--p, 1)); }
+.rail .capsule { position: absolute; top: 12px; left: calc(var(--p, 1) * (100% - 64px)); width: 64px; height: 30px; border-radius: 15px; background: var(--sar-300); color: var(--deep); display: grid; place-items: center; font-family: var(--m); font-size: 12px; font-weight: 600; box-shadow: 0 0 0 6px rgba(94, 234, 212, .15), 0 10px 30px rgba(94, 234, 212, .35); }
+.rail .stops { position: absolute; inset: 0; display: flex; justify-content: space-between; pointer-events: none; }
+.rail .stops i { width: 12px; height: 12px; border-radius: 4px; margin-top: 21px; background: var(--deep); border: 2px solid rgba(94, 234, 212, .5); }
+.track { display: flex; gap: 24px; }
+.station { flex: none; width: min(1040px, 82vw); border-radius: 28px; padding: 34px; background: var(--deep-2); border: 1px solid var(--deep-line); display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 34px; align-items: center; position: relative; overflow: hidden; min-height: 460px; }
+.station::before { content: ""; position: absolute; inset: -40% auto auto -20%; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(var(--c), transparent 65%); opacity: .55; pointer-events: none; }
+.station > * { position: relative; }
+.st-num { font-family: var(--m); font-size: 14px; color: var(--on-deep-2); }
+.st-tag { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 12px 6px 8px; border-radius: 999px; background: var(--c); color: #fff; font-weight: 600; font-size: 14px; }
+.st-tag i { width: 12px; height: 12px; border-radius: 3px; background: var(--sar-300); }
+.station h3 { font-size: clamp(30px, 3.2vw, 44px); margin-top: 16px; color: var(--on-deep); }
+.station p { margin-top: 14px; color: var(--on-deep-2); font-size: 17px; max-width: 30em; }
+.station ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.station li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; color: var(--on-deep); }
+.station li svg { width: 18px; height: 18px; color: var(--sar-300); flex: none; margin-top: 3px; }
+.mock { background: var(--card); color: var(--ink); border-radius: 20px; padding: 20px; box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .55); min-width: 0; }
+.mock .mh { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); margin-bottom: 14px; }
+.mock .mh b { color: var(--ink); font-size: 15px; }
+.mock .mh .pill { margin-left: auto; }
+.pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-tx); } .pill.warn { background: var(--warn-bg); color: var(--warn-tx); } .pill.err { background: var(--err-bg); color: var(--err-tx); } .pill.info { background: var(--sar-50); color: var(--sar-800); }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.kv div { background: var(--paper); border-radius: 12px; padding: 10px 12px; }
+.kv span { display: block; font-size: 12px; color: var(--ink-2); }
+.kv b { font-family: var(--m); font-weight: 600; font-size: 14px; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.scanbox { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 14px; }
+.dm { position: relative; width: 120px; height: 120px; padding: 8px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); overflow: hidden; }
+.dm svg { width: 100%; height: 100%; display: block; }
+.dm .laser { position: absolute; left: 0; right: 0; height: 2px; background: var(--err); box-shadow: 0 0 12px 2px rgba(220, 38, 38, .55); top: 10%; animation: laser 2.2s ease-in-out infinite alternate; }
+@keyframes laser { to { top: 88%; } }
+.bars { display: grid; gap: 9px; }
+.bar { display: grid; grid-template-columns: minmax(0, 1.4fr) 56px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 14px; }
+.bar .g { height: 8px; border-radius: 4px; background: var(--hover); overflow: hidden; }
+.bar .g i { display: block; height: 100%; border-radius: 4px; background: var(--dose); width: var(--w); }
+.bar.low .g i { background: var(--warn); }
+.bar .q { font-family: var(--m); font-size: 13px; text-align: right; }
+.route { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; margin-top: 12px; }
+.route span { padding: 5px 10px; border-radius: 8px; background: var(--paper); }
+.route i { color: var(--ink-3); font-style: normal; }
+.temp { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
+.temp b { font-family: var(--m); font-size: 34px; font-weight: 600; color: var(--transit); }
+.spark { width: 100%; height: 54px; display: block; margin-top: 6px; }
+.evs { display: grid; gap: 0; margin-top: 12px; }
+.evs div { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; font-size: 13px; padding: 7px 0; border-top: 1px solid var(--line); }
+.evs .t { font-family: var(--m); color: var(--ink-2); }
+.checks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.checks div { border-radius: 12px; background: var(--ok-bg); color: var(--ok-tx); padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 12px; font-weight: 600; }
+.checks svg { width: 18px; height: 18px; color: var(--ok); }
+.done { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--sar-50); color: var(--sar-800); font-size: 14px; font-weight: 600; }
+.done svg { width: 22px; height: 22px; flex: none; }
+.core-band { margin-top: 26px; border-radius: 22px; padding: 22px 26px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; background: linear-gradient(90deg, rgba(29, 78, 216, .28), rgba(29, 78, 216, .08)); border: 1px solid rgba(29, 78, 216, .45); }
+.core-band .st-tag { margin: 0; background: var(--core); }
+.core-band p { flex: 1; min-width: 240px; color: var(--on-deep); font-size: 17px; }
+.story .tail { padding-block: 0 110px; }
+@media (max-width: 900px) {
+  .track { flex-direction: column; }
+  .station { width: auto; grid-template-columns: minmax(0, 1fr); padding: 24px; min-height: 0; gap: 24px; }
+  .rail { display: none; }
+  .checks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- Les logiciels ---------- */
+.suite { margin-top: 56px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.app { --mx: 50%; --my: 50%; position: relative; border-radius: 24px; padding: 26px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; overflow: hidden; min-height: 330px; transition: transform .5s var(--ease), border-color .3s; min-width: 0; }
+.app::before { content: ""; position: absolute; inset: 0; background: radial-gradient(420px circle at var(--mx) var(--my), color-mix(in srgb, var(--c) 14%, transparent), transparent 60%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.app:hover::before { opacity: 1; }
+.app:hover { border-color: var(--c); }
+.app > * { position: relative; }
+.app .logo-sq { width: 54px; height: 54px; border-radius: 16px; background: var(--c); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 20px; position: relative; }
+.app .logo-sq::after { content: ""; position: absolute; right: -4px; top: -4px; width: 14px; height: 14px; border-radius: 4px; background: var(--sar-300); border: 3px solid var(--card); }
+.app h3 { font-size: 26px; }
+.app h3 small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-2); letter-spacing: 0; margin-top: 4px; }
+.app p { color: var(--ink-2); font-size: 16px; }
+.app ul { margin: auto 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+.app li { display: flex; gap: 8px; align-items: center; }
+.app li::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--c); flex: none; }
+.app .who { font-family: var(--m); font-size: 13px; color: var(--c); }
+@media (max-width: 1000px) { .suite { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .suite { grid-template-columns: minmax(0, 1fr); } .app { min-height: 0; } }
+
+/* ---------- Démonstration de l'alerte ---------- */
+.demo { background: var(--card); border-block: 1px solid var(--line); }
+.demo .wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
+.device { border-radius: 26px; background: var(--paper); border: 1px solid var(--line); padding: 22px; box-shadow: 0 50px 90px -50px rgba(21, 28, 28, .45); min-width: 0; }
+.device .top { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.device .top .sq { width: 26px; height: 26px; border-radius: 8px; background: var(--dose); position: relative; }
+.device .top .sq::after { content: ""; position: absolute; right: -3px; top: -3px; width: 10px; height: 10px; border-radius: 3px; background: var(--sar-300); border: 2px solid var(--paper); }
+.device .top b { font-size: 15px; }
+.device .top span { margin-left: auto; font-family: var(--m); font-size: 13px; color: var(--ink-2); }
+.patient { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.patient b { font-size: 22px; }
+.patient small { display: block; font-size: 14px; color: var(--ink-2); }
+.allergy { display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--err-bg); color: var(--err-tx); font-weight: 600; font-size: 14px; }
+.allergy svg { width: 18px; height: 18px; color: var(--err); }
+.medline { margin-top: 16px; display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.medline .tile { width: 44px; height: 44px; border-radius: 12px; background: #E4EFE7; color: var(--dose); display: grid; place-items: center; flex: none; }
+.medline .tile svg { width: 22px; height: 22px; }
+.medline b { display: block; font-size: 16px; } .medline small { font-size: 13px; color: var(--ink-2); font-family: var(--m); }
+.medline .btn { margin-left: auto; background: var(--dose); color: #fff; padding: 12px 16px; font-size: 15px; }
+.steps { display: flex; gap: 8px; margin-top: 16px; }
+.steps span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); position: relative; overflow: hidden; }
+.steps span i { position: absolute; inset: 0; background: var(--dose); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+.steps span.on i { transform: scaleX(1); }
+.steps span.bad i { background: var(--err); transform: scaleX(1); }
+.slabels { display: flex; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--ink-2); }
+.slabels span { flex: 1; }
+.alertbox { margin-top: 16px; border-radius: 18px; border: 2px solid var(--err); background: var(--err-bg); padding: 18px; display: none; }
+.alertbox.show { display: block; animation: shake .5s var(--ease); }
+@keyframes shake { 0% { transform: translateX(0); opacity: 0; } 20% { transform: translateX(-10px); opacity: 1; } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } 100% { transform: translateX(0); } }
+.alertbox .ah { display: flex; gap: 10px; align-items: center; color: var(--err-tx); font-weight: 700; font-size: 18px; }
+.alertbox .ah svg { width: 24px; height: 24px; color: var(--err); }
+.alertbox p { margin-top: 8px; color: var(--err-tx); font-size: 15px; }
+.alertbox .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.alertbox .btn.cancel { background: var(--ink); color: #fff; padding: 12px 16px; font-size: 15px; }
+.alertbox .btn.go { background: transparent; color: var(--err-tx); box-shadow: inset 0 0 0 1.5px rgba(153, 27, 27, .35); padding: 12px 16px; font-size: 15px; cursor: not-allowed; opacity: .7; }
+.result { margin-top: 16px; display: none; }
+.result.show { display: block; animation: tin .6s var(--ease); }
+.replay { margin-top: 12px; background: none; border: 0; font: 600 14px var(--f); color: var(--sar); cursor: pointer; padding: 6px 0; }
+.demo-copy ol { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: s; }
+.demo-copy li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; font-size: 17px; }
+.demo-copy li::before { content: counter(s); width: 34px; height: 34px; border-radius: 10px; background: var(--sar-50); color: var(--sar-800); font-family: var(--m); font-weight: 600; display: grid; place-items: center; font-size: 15px; }
+.demo-copy li b { display: block; }
+.demo-copy li span { color: var(--ink-2); font-size: 15px; }
+@media (max-width: 900px) { .demo .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; } .medline { flex-wrap: wrap; } .medline .btn { margin-left: 0; } }
+
+/* ---------- Bénéfices ---------- */
+.gains { margin-top: 56px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.gain { padding: 34px 34px 34px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 18px; min-width: 0; }
+.gain:nth-child(odd) { border-right: 1px solid var(--line); }
+.gain:nth-child(even) { padding-left: 34px; }
+.gain .ic { width: 56px; height: 56px; border-radius: 16px; background: var(--sar-50); color: var(--sar); display: grid; place-items: center; transition: transform .5s var(--ease), background .3s, color .3s; }
+.gain:hover .ic { transform: rotate(-8deg) scale(1.06); background: var(--sar); color: #fff; }
+.gain .ic svg { width: 26px; height: 26px; }
+.gain h3 { font-size: 24px; }
+.gain p { margin-top: 8px; color: var(--ink-2); font-size: 16px; }
+.gain .tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.gain .tags span { font-family: var(--m); font-size: 12px; padding: 4px 8px; border-radius: 6px; background: var(--paper); border: 1px solid var(--line); color: var(--ink-2); }
+@media (max-width: 800px) { .gains { grid-template-columns: minmax(0, 1fr); } .gain, .gain:nth-child(even) { padding: 26px 0; border-right: 0 !important; } }
+
+/* ---------- Sécurité ---------- */
+.trust { background: var(--deep); color: var(--on-deep); overflow: hidden; }
+.trust .kicker { color: var(--sar-300); }
+.trust h2 { color: var(--on-deep); }
+.trust .intro { color: var(--on-deep-2); }
+.trust .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.tlist2 { margin-top: 32px; display: grid; gap: 12px; }
+.tlist2 div { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 16px; border-radius: 16px; background: rgba(94, 234, 212, .05); border: 1px solid var(--deep-line); }
+.tlist2 svg { width: 22px; height: 22px; color: var(--sar-300); margin: 2px auto 0; }
+.tlist2 b { display: block; font-size: 17px; }
+.tlist2 span { font-size: 15px; color: var(--on-deep-2); }
+.chain { border-radius: 24px; background: #071A19; border: 1px solid var(--deep-line); padding: 20px; font-family: var(--m); font-size: 13px; min-width: 0; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .7); }
+.chain .hd { display: flex; justify-content: space-between; color: var(--on-deep-2); padding-bottom: 12px; border-bottom: 1px solid var(--deep-line); font-size: 13px; font-family: var(--f); }
+.chain .hd b { color: var(--on-deep); font-weight: 600; }
+.blocks { height: 360px; overflow: hidden; position: relative; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.blocks .in { display: grid; gap: 10px; padding-top: 12px; will-change: transform; }
+.blk { border-radius: 12px; padding: 10px 12px; background: rgba(94, 234, 212, .05); border: 1px solid rgba(94, 234, 212, .12); display: grid; gap: 4px; }
+.blk .l1 { display: flex; justify-content: space-between; gap: 10px; color: var(--on-deep); }
+.blk .l2 { color: var(--on-deep-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blk .h { color: var(--sar-300); }
+.blk .app-c { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+@media (max-width: 900px) { .trust .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Appel final ---------- */
+.final { padding-block: 130px; text-align: left; overflow: hidden; }
+.final h2 { font-size: clamp(40px, 6.4vw, 96px); max-width: 13ch; letter-spacing: -.035em; line-height: .98; }
+.final h2 em { font-style: normal; color: var(--sar); }
+.final .row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px; align-items: end; }
+.final .side { display: grid; gap: 16px; }
+.final .side p { color: var(--ink-2); font-size: 18px; }
+.final .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.final .btn.pri { background: var(--sar); color: #fff; box-shadow: 0 14px 30px -12px rgba(15, 118, 110, .6); }
+.final .btn.pri:hover { background: var(--sar-800); }
+.final .btn.out { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.final .btn.out:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pilot { margin-top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.pilot div { padding: 22px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
+.pilot .mono { font-size: 13px; color: var(--sar); }
+.pilot b { display: block; font-size: 19px; margin-top: 8px; }
+.pilot span { display: block; margin-top: 6px; color: var(--ink-2); font-size: 15px; }
+@media (max-width: 860px) { .final .row, .pilot { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+footer { background: var(--deep); color: var(--on-deep-2); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-block: 34px calc(34px + env(safe-area-inset-bottom, 0px)); align-items: center; }
+footer .brand { font-size: 17px; }
+
+/* Apparitions au défilement : toujours lisibles au repos */
+.rv { will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ================= Direction v2 : nuit sarcelle, lumière, relief ================= */
+:root {
+  --display: "Bricolage Grotesque", "Atkinson Hyperlegible Next", Verdana, sans-serif;
+  --deep: #041311; --deep-2: #0A1F1C; --deep-3: #0E2a26;
+  --on-deep: #EAF6F4; --on-deep-2: #A3BFBB;
+  --paper: #F3F8F7; --card: #FFFFFF; --line: #DCE7E5;
+  --glow: 0 0 0 1px rgba(94, 234, 212, .14), 0 30px 80px -30px rgba(45, 212, 191, .45);
+}
+body { font-size: 17px; }
+h1, h2, h3, .marquee .row, .final h2 { font-family: var(--display); font-optical-sizing: auto; }
+h1, h2 { font-weight: 800; letter-spacing: -.035em; }
+h3 { font-weight: 700; letter-spacing: -.02em; line-height: 1.12; }
+.grad { background: linear-gradient(100deg, #0F766E 0%, #14B8A6 45%, #2DD4BF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero .grad, .story .grad, .trust .grad { background-image: linear-gradient(100deg, #5EEAD4 0%, #99F6E4 50%, #F0FDFA 100%); }
+.hero h1 em.grad { font-style: normal; }
+
+/* Fonds lumineux qui dérivent */
+.aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -2; }
+.story > .aurora, .trust > .aurora { z-index: 0; }
+.story > .wrap, .story > .pin, .story > .pin-spacer, .trust > .wrap { position: relative; z-index: 1; }
+.aurora i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(80px); opacity: .55; animation: drift 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(1) { background: radial-gradient(circle, #0F766E, transparent 65%); left: -18vmax; top: -24vmax; }
+.aurora i:nth-child(2) { background: radial-gradient(circle, #1D4ED8, transparent 65%); right: -24vmax; top: 10%; opacity: .32; animation-duration: 32s; animation-delay: -8s; }
+.aurora i:nth-child(3) { background: radial-gradient(circle, #581C87, transparent 65%); left: 30%; bottom: -34vmax; opacity: .38; animation-duration: 38s; animation-delay: -16s; }
+.aurora.soft i { opacity: .28; } .aurora.soft i:nth-child(2), .aurora.soft i:nth-child(3) { opacity: .2; }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8vmax, 4vmax) scale(1.12); } 100% { transform: translate(-6vmax, 8vmax) scale(.95); } }
+/* Grain léger */
+.hero::before, .story::before, .trust::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hero::before { z-index: -1; }
+.hero::after { background: radial-gradient(60% 70% at 15% 40%, rgba(4, 19, 17, .9), rgba(4, 19, 17, .2) 70%, transparent); }
+
+/* Navigation */
+.nav { background: rgba(4, 19, 17, .62); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.brand { font-family: var(--display); font-weight: 800; letter-spacing: -.02em; }
+.nav nav a { font-size: 15px; }
+
+/* Boutons */
+.btn { border-radius: 999px; font-weight: 600; letter-spacing: -.005em; }
+.btn.pri { background: linear-gradient(135deg, #99F6E4, #2DD4BF 55%, #14B8A6); color: #04110F; box-shadow: 0 12px 36px -10px rgba(45, 212, 191, .7), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.btn.pri:hover { background: linear-gradient(135deg, #CCFBF1, #5EEAD4 55%, #2DD4BF); }
+.btn.ghost { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(234, 246, 244, .22); backdrop-filter: blur(6px); }
+.btn.ghost:hover { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(234, 246, 244, .45); }
+
+/* Ouverture */
+.hero .wrap { padding-block: 96px 80px; gap: 56px; align-items: center; }
+.hero h1 { font-size: clamp(42px, 5.4vw, 82px); line-height: 1.02; letter-spacing: -.045em; font-weight: 800; }
+.hero h1 .w { padding-bottom: .1em; margin-bottom: -.1em; }
+.eyebrow { padding: 7px 14px 7px 10px; border-radius: 999px; background: rgba(94, 234, 212, .08); box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .22); color: #99F6E4; font-size: 13px; }
+.hero .lead { color: #BFD6D2; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; }
+.hero .proof { gap: 0; margin-top: 46px; }
+.hero .proof span { padding: 0 26px; border-left: 1px solid rgba(94, 234, 212, .18); }
+.hero .proof span:first-child { padding-left: 0; border-left: 0; }
+.hero .proof b { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: -.03em; color: #fff; margin-bottom: 2px; }
+.ticker { background: linear-gradient(160deg, rgba(14, 42, 38, .78), rgba(4, 19, 17, .72)); border: 0; box-shadow: var(--glow); border-radius: 26px; }
+.tlist li { grid-template-columns: 46px 10px minmax(0, 1fr); }
+@media (max-width: 900px) { .hero .proof { gap: 16px 0; } .hero .proof span { padding: 0 18px; } }
+
+/* Bande défilante */
+.marquee { background: var(--deep); border-top: 1px solid rgba(94, 234, 212, .1); border-bottom: 1px solid rgba(94, 234, 212, .1); padding-block: 26px; }
+.marquee .row { font-weight: 800; letter-spacing: -.035em; font-size: clamp(32px, 5vw, 68px); }
+.marquee .row span:nth-child(even) { -webkit-text-stroke: 1.4px rgba(94, 234, 212, .65); }
+.marquee .row span::after { background: linear-gradient(135deg, #5EEAD4, #14B8A6); border-radius: 50%; }
+
+/* Sections claires */
+.sec h2 { font-size: clamp(36px, 5vw, 72px); line-height: 1.02; max-width: 17ch; }
+.story .head h2 { font-size: clamp(36px, 5vw, 72px); line-height: 1.02; max-width: 17ch; }
+.story .head .intro { font-size: 19px; }
+.sh { display: flex; flex-direction: column; gap: 18px; }
+.sh h2 { margin-top: 0; }
+.sh .intro { margin-top: 0; }
+.kicker { align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: rgba(15, 118, 110, .08); color: #0F766E; font-size: 13px; }
+.kicker::before { width: 7px; height: 7px; border-radius: 2px; }
+.story .kicker, .trust .kicker { background: rgba(94, 234, 212, .1); color: #99F6E4; }
+.intro { line-height: 1.6; }
+
+/* Les cinq mains */
+.hand > div { display: flex; flex-direction: column; gap: 2px; }
+.hand > div b, .hand > div span { display: block; }
+.hand .dot { border-radius: 24px; background: linear-gradient(160deg, #fff, #EEF6F5); box-shadow: 0 14px 30px -18px rgba(15, 118, 110, .5), inset 0 0 0 1px var(--line); border: 0; color: #0F766E; }
+.hand b { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+.hands .fill { background: linear-gradient(90deg, #581C87, #881337, #14532D, #14B8A6); height: 3px; border-radius: 2px; }
+.gap-note { border: 0; box-shadow: 0 20px 50px -30px rgba(15, 118, 110, .45), inset 0 0 0 1px var(--line); border-radius: 22px; }
+
+/* Le trajet */
+.story { background: var(--deep); }
+.story .head { padding-block: 120px 46px; }
+.station { background: linear-gradient(150deg, rgba(14, 42, 38, .92), rgba(6, 22, 20, .96)); border: 0; box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .12), 0 50px 100px -50px rgba(0, 0, 0, .8); border-radius: 32px; }
+.station::before { opacity: .75; }
+.station::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(140deg, var(--c), transparent 40%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; opacity: .9; }
+.station h3 { font-size: clamp(32px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; }
+.station p { line-height: 1.55; }
+.st-tag { box-shadow: 0 8px 24px -8px var(--c); }
+.mock { border-radius: 22px; box-shadow: 0 50px 90px -40px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .6); }
+.rail .prog { height: 3px; border-radius: 2px; }
+.rail .capsule { background: linear-gradient(135deg, #99F6E4, #2DD4BF); }
+.core-band { background: linear-gradient(100deg, rgba(29, 78, 216, .35), rgba(29, 78, 216, .06)); border: 0; box-shadow: inset 0 0 0 1px rgba(96, 140, 255, .35); border-radius: 26px; }
+
+/* Les logiciels */
+.app { border: 0; box-shadow: 0 24px 60px -36px rgba(21, 28, 28, .35), inset 0 0 0 1px var(--line); border-radius: 28px; padding: 28px; }
+.app::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 120px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 12%, transparent), transparent); pointer-events: none; }
+.app:hover { box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--c) 55%, transparent), inset 0 0 0 1.5px var(--c); }
+.app h3 { font-size: 27px; }
+.app .logo-sq { font-family: var(--display); font-weight: 800; border-radius: 18px; box-shadow: 0 12px 28px -10px var(--c); }
+
+/* Démonstration */
+.demo { background: linear-gradient(180deg, #fff, #F3F8F7); border: 0; }
+.device { border: 0; border-radius: 30px; background: #F7FAFA; box-shadow: 0 60px 110px -50px rgba(4, 19, 17, .45), inset 0 0 0 1px var(--line); }
+.patient b { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
+
+/* Bénéfices */
+.gain h3 { font-size: 26px; }
+.gain .ic { border-radius: 18px; background: linear-gradient(160deg, #F0FDFA, #CCFBF1); }
+
+/* Sécurité */
+.trust { background: var(--deep); }
+.tlist2 div { background: linear-gradient(150deg, rgba(14, 42, 38, .7), rgba(4, 19, 17, .5)); border: 0; box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .12); border-radius: 20px; }
+.tlist2 b { font-family: var(--display); font-weight: 700; letter-spacing: -.01em; font-size: 18px; }
+.chain { background: rgba(2, 12, 11, .8); border: 0; box-shadow: var(--glow); border-radius: 28px; }
+
+/* Appel final */
+.final { background: radial-gradient(60% 80% at 85% 20%, rgba(45, 212, 191, .16), transparent 60%), radial-gradient(50% 60% at 10% 90%, rgba(88, 28, 135, .08), transparent 60%), var(--paper); }
+.final h2 { font-size: clamp(44px, 7vw, 112px); line-height: 1.0; font-weight: 800; letter-spacing: -.045em; }
+.final .btn.pri { background: linear-gradient(135deg, #14B8A6, #0F766E); color: #fff; box-shadow: 0 16px 36px -12px rgba(15, 118, 110, .7); }
+.final .btn.pri:hover { background: linear-gradient(135deg, #2DD4BF, #115E59); }
+.pilot div { border: 0; box-shadow: 0 20px 50px -34px rgba(21, 28, 28, .35), inset 0 0 0 1px var(--line); border-radius: 24px; }
+.pilot b { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; font-size: 21px; }
+footer { background: var(--deep); }
+@media (prefers-reduced-motion: reduce) { .aurora i { animation: none; } }
+
+/* ---------- Cadran d'ascenseur ---------- */
+.lift { position: fixed; z-index: 40; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border-radius: 20px; background: rgba(4, 19, 17, .82); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(94, 234, 212, .2); color: var(--on-deep); max-width: calc(100vw - 36px); transition: box-shadow .4s; }
+.lift.ding { box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(94, 234, 212, .7), 0 0 0 6px rgba(94, 234, 212, .12); }
+.lift-arrows { display: flex; flex-direction: column; gap: 4px; }
+.la svg { width: 12px; height: 10px; display: block; fill: rgba(163, 191, 187, .28); transition: fill .3s, filter .3s; }
+.lift.going-up .la.up svg, .lift.going-dn .la.dn svg { fill: #5EEAD4; filter: drop-shadow(0 0 6px rgba(94, 234, 212, .9)); }
+.lift-floor { position: relative; width: 52px; height: 52px; border-radius: 14px; background: #020B0A; box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .25), inset 0 0 18px rgba(94, 234, 212, .12); overflow: hidden; display: grid; place-items: center; }
+.lf { font-family: var(--m); font-weight: 600; font-size: 26px; color: #5EEAD4; text-shadow: 0 0 12px rgba(94, 234, 212, .8); position: absolute; inset: 0; display: grid; place-items: center; }
+.lift-txt { min-width: 0; display: flex; flex-direction: column; }
+.lift-txt small { font-size: 12px; color: var(--on-deep-2); }
+.lift-txt b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+@media (max-width: 600px) { .lift { padding: 7px 10px 7px 7px; gap: 8px; border-radius: 16px; } .lift-floor { width: 40px; height: 40px; border-radius: 11px; } .lf { font-size: 20px; } .lift-txt b { max-width: 150px; font-size: 12px; } }
+
+/* ---------- Portes d'ascenseur à l'entrée du trajet ---------- */
+.doors { position: absolute; left: 0; right: 0; top: 0; height: 100%; z-index: 5; pointer-events: none; display: flex; }
+.door { flex: 1; height: 100%; background: linear-gradient(90deg, #0B1F1C, #13302C 40%, #0E2724); box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .1); display: flex; align-items: center; padding: 0 40px; transform: translateX(calc(var(--o, 1) * -101%)); }
+.door.r { justify-content: flex-start; transform: translateX(calc(var(--o, 1) * 101%)); background: linear-gradient(270deg, #0B1F1C, #13302C 40%, #0E2724); }
+.door.l { justify-content: flex-end; }
+.door span { font-family: var(--m); font-size: 14px; color: #5EEAD4; padding: 8px 14px; border-radius: 10px; background: rgba(2, 11, 10, .6); box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .3); white-space: nowrap; }
+.door.l::after, .door.r::before { content: ""; width: 2px; height: 70%; background: linear-gradient(transparent, rgba(94, 234, 212, .35), transparent); }
+.door.l::after { margin-left: 40px; } .door.r::before { margin-right: 40px; }
+@media (max-width: 900px) { .doors { display: none; } }
+
+/* ---------- Tracé ECG ---------- */
+.ecg { position: relative; background: var(--deep); height: 90px; overflow: hidden; border-top: 1px solid rgba(94, 234, 212, .08); }
+.ecg svg { width: 100%; height: 100%; display: block; }
+.ecg path { fill: none; stroke: #5EEAD4; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(94, 234, 212, .8)); stroke-dasharray: 2600; stroke-dashoffset: 2600; animation: ecg 4.2s linear infinite; }
+@keyframes ecg { 0% { stroke-dashoffset: 2600; } 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.ecg .bpm { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); top: 12px; font-size: 13px; color: #99F6E4; display: inline-flex; gap: 8px; align-items: center; }
+.ecg .bpm::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #5EEAD4; animation: beat 0.83s ease-in-out infinite; }
+@keyframes beat { 0%, 100% { transform: scale(1); opacity: .6; } 15% { transform: scale(1.8); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ecg path { animation: none; stroke-dashoffset: 0; } }
+
+/* ---------- Blister ---------- */
+.blister-sec { padding-block: 110px; background: linear-gradient(180deg, var(--paper), #E9F3F1); overflow: hidden; }
+.bl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+.blister { border-radius: 30px; padding: 26px; background: linear-gradient(150deg, #F4F7F7 0%, #D9E2E1 45%, #F1F5F5 60%, #CFD9D8 100%); box-shadow: 0 50px 90px -50px rgba(4, 19, 17, .55), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(21, 28, 28, .08); position: relative; min-width: 0; }
+.blister::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .7) 45%, transparent 60%); background-size: 250% 100%; animation: sheen 6s ease-in-out infinite; pointer-events: none; }
+@keyframes sheen { 0%, 100% { background-position: 120% 0; } 50% { background-position: -20% 0; } }
+.bl-head, .bl-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.bl-head b { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
+.bl-head span, .bl-foot { font-size: 13px; color: var(--ink-2); }
+.bl-foot { margin-top: 16px; }
+.bl-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.cell { position: relative; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .95), rgba(220, 231, 229, .55) 45%, rgba(170, 190, 187, .5) 75%); box-shadow: inset 0 -6px 12px rgba(4, 19, 17, .12), 0 6px 14px -6px rgba(4, 19, 17, .35); display: grid; place-items: center; }
+.cell .pill { width: 64%; height: 64%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #EEF3F2 55%, #CBD8D6); box-shadow: 0 4px 8px rgba(4, 19, 17, .25), inset 0 -3px 5px rgba(4, 19, 17, .12); position: relative; will-change: transform; }
+.cell .pill::after { content: ""; position: absolute; left: 18%; right: 18%; top: 48%; height: 2px; border-radius: 1px; background: rgba(4, 19, 17, .18); }
+.cell .foil { position: absolute; inset: 14%; border-radius: 50%; background: repeating-linear-gradient(135deg, #B8C7C5 0 3px, #DCE5E4 3px 6px); opacity: 0; }
+.cell .tag { position: absolute; left: 50%; bottom: -6px; transform: translate(-50%, 0) scale(.6); font-family: var(--m); font-size: 12px; font-weight: 600; padding: 3px 7px; border-radius: 7px; background: var(--deep); color: #5EEAD4; white-space: nowrap; opacity: 0; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .5); }
+@media (max-width: 900px) { .bl-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; } .bl-cells { gap: 10px; } .cell .tag { font-size: 12px; padding: 2px 5px; } }
+
+/* ---------- Réseau pneumatique ---------- */
+.tube-sec { padding-block: 110px; background: #fff; overflow: hidden; }
+.tube-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+.tube-top .btn.dark { background: var(--deep); color: #fff; box-shadow: 0 14px 30px -14px rgba(4, 19, 17, .7); }
+.tube { margin-top: 56px; display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px; align-items: center; gap: 0; }
+.station-pt { border-radius: 22px; padding: 16px 18px; background: var(--deep); color: var(--on-deep); display: flex; flex-direction: column; gap: 2px; position: relative; z-index: 2; box-shadow: 0 20px 40px -20px rgba(4, 19, 17, .6); }
+.station-pt .mono { font-size: 12px; color: #5EEAD4; }
+.station-pt b { font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+.station-pt span:last-child { font-size: 13px; color: var(--on-deep-2); }
+.station-pt.b { background: linear-gradient(150deg, #881337, #5C0B24); }
+.station-pt.b .mono { color: #FECDD3; }
+.pipe { position: relative; height: 46px; margin: 0 -8px; }
+.pipe .glass { position: absolute; inset: 6px 0; border-radius: 17px; background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(204, 251, 241, .5) 45%, rgba(15, 118, 110, .12) 55%, rgba(255, 255, 255, .8)); box-shadow: inset 0 0 0 1.5px rgba(15, 118, 110, .25), inset 0 6px 8px rgba(255, 255, 255, .9), 0 10px 20px -12px rgba(15, 118, 110, .5); }
+.pipe .node { position: absolute; top: 50%; width: 14px; height: 14px; margin-left: -7px; margin-top: -7px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 2px rgba(15, 118, 110, .45); }
+.pipe .node em { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.pipe .node.lit { background: #5EEAD4; box-shadow: 0 0 0 5px rgba(94, 234, 212, .25), 0 0 16px #2DD4BF; }
+.cap { position: absolute; top: 50%; left: 0; width: 62px; height: 26px; margin-top: -13px; border-radius: 13px; background: linear-gradient(180deg, #2DD4BF, #0F766E); box-shadow: inset 0 3px 4px rgba(255, 255, 255, .45), 0 6px 14px -4px rgba(15, 118, 110, .7); z-index: 1; will-change: transform; }
+.cap i { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 3px; margin-left: -1.5px; background: rgba(4, 19, 17, .35); border-radius: 2px; }
+.trail { position: absolute; top: 50%; left: 0; height: 10px; margin-top: -5px; width: 0; border-radius: 5px; background: linear-gradient(90deg, transparent, rgba(94, 234, 212, .9)); filter: blur(3px); }
+.tube-log { margin-top: 48px; font-size: 14px; color: var(--ink-2); padding: 12px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); display: inline-flex; gap: 10px; align-items: center; max-width: 100%; }
+.tube-log::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sar); flex: none; }
+@media (max-width: 760px) { .tube { grid-template-columns: minmax(0, 1fr); gap: 0; } .pipe { height: 220px; margin: -6px auto; width: 46px; } .pipe .glass { inset: 0 6px; } .pipe .node { left: 50% !important; } .pipe .node.n1 { top: 28%; } .pipe .node.n2 { top: 52%; } .pipe .node.n3 { top: 76%; } .pipe .node em { top: 50%; left: 26px; transform: translateY(-50%); } .cap { left: 50%; top: 0; width: 26px; height: 46px; margin: 0 0 0 -13px; } .trail { display: none; } }
+
+/* ---------- Croix de pharmacie ---------- */
+.final-l { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.cross { width: 150px; height: 150px; display: block; filter: drop-shadow(0 0 18px rgba(45, 212, 191, .45)); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="9" fill="#5EEAD4"/><path d="M8 19c3-6 6-6 8-2s5 4 8-2" fill="none" stroke="#0B2523" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="15" r="2.2" fill="#0B2523"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></g></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></g></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></g></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4h14v11H1zM15 8h4l3 3v4h-7z"/><circle cx="5.5" cy="17.5" r="2"/><circle cx="18" cy="17.5" r="2"/></g></symbol>
+    <symbol id="i-cab" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 11h16M10 7h4M10 15h4"/></g></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5a7 7 0 0 1-9.9-9.9l9-9a7 7 0 0 1 9.9 9.9z"/><path d="M8.5 8.5l7 7"/></g></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g></symbol>
+    <symbol id="i-badge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></g></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></g></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-9"/></g></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Mediflow, haut de page"><svg><use href="#i-logo"/></svg>Mediflow</a>
+    <nav aria-label="Sections">
+      <a href="#trajet">Le trajet</a>
+      <a href="#logiciels">Les logiciels</a>
+      <a href="#demo">Démonstration</a>
+      <a href="#securite">Sécurité</a>
+    </nav>
+    <a class="btn sm pri" href="#pilote">Devenir pilote</a>
+  </div>
+</header>
+
+<div class="lift" id="lift" aria-hidden="true">
+  <div class="lift-arrows"><span class="la up"><svg viewBox="0 0 12 10"><path d="M6 0l6 10H0z"/></svg></span><span class="la dn"><svg viewBox="0 0 12 10"><path d="M6 10L0 0h12z"/></svg></span></div>
+  <div class="lift-floor"><span class="lf">−1</span></div>
+  <div class="lift-txt"><small>Niveau</small><b id="lift-p">Pharmacie centrale · quai de réception</b></div>
+</div>
+<main id="top">
+  <!-- ==================== OUVERTURE ==================== -->
+  <section class="hero" aria-labelledby="h-hero" data-floor="-1" data-place="Pharmacie centrale · quai de réception">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas id="flow" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div>
+        <span class="eyebrow"><i></i>Circuit du médicament · établissements de santé</span>
+        <h1 id="h-hero" class="split">Chaque médicament, suivi de la pharmacie <em class="grad">jusqu'au patient.</em></h1>
+        <p class="lead">Mediflow relie la pharmacie, le transport et le lit du patient. Chaque geste est scanné, contrôlé et archivé : moins d'erreurs, moins de pertes, et une traçabilité sans trou.</p>
+        <div class="cta">
+          <a class="btn pri mag" href="#trajet">Suivre une dose <svg><use href="#i-next"/></svg></a>
+          <a class="btn ghost mag" href="prototype/" target="_blank" rel="noopener">Essayer le prototype</a>
+        </div>
+        <div class="proof"><span><b>4 logiciels</b>une seule traçabilité</span><span><b>1 scan</b>à chaque passage de main</span><span><b>0 effacement</b>tout est archivé</span></div>
+      </div>
+      <aside class="ticker" aria-label="Exemple de journal des actions">
+        <div class="hd"><b>Journal des actions</b><span class="live">exemple en direct</span></div>
+        <ul class="tlist" id="tlist"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <div class="ecg" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="none"><path id="ecg" d="M0 46 H180 l14 -6 l10 6 H260 l10 -34 l12 66 l12 -46 l8 14 H420 l12 -5 l10 5 H600 l14 -6 l10 6 H660 l10 -34 l12 66 l12 -46 l8 14 H820 l12 -5 l10 5 H1000 l14 -6 l10 6 H1060 l10 -34 l12 66 l12 -46 l8 14 H1200"/></svg><span class="bpm mono">72 bpm</span></div>
+  <div class="marquee" aria-hidden="true"><div class="row" id="mq"><span>Quai de réception</span><span>Étagère 3</span><span>Bac isotherme 2 à 8 °C</span><span>Armoire du service</span><span>Chambre 214</span><span>Quai de réception</span><span>Étagère 3</span><span>Bac isotherme 2 à 8 °C</span><span>Armoire du service</span><span>Chambre 214</span></div></div>
+
+  <!-- ==================== LE PROBLÈME ==================== -->
+  <section class="sec" aria-labelledby="h-hands" data-floor="0" data-place="Hall · circulation">
+    <div class="wrap">
+      <div class="sh rv"><span class="kicker">Le constat</span>
+      <h2 id="h-hands">Avant d'arriver au patient, un médicament passe par <span class="grad">cinq mains.</span></h2>
+      <p class="intro">À chaque passage, une information peut se perdre : un lot, une date de péremption, une température, une signature. Mediflow fait de chaque passage un scan, et de chaque scan une preuve.</p></div>
+      <div class="hands" id="hands">
+        <span class="fill" id="hands-fill"></span>
+        <div class="hand"><span class="dot"><svg><use href="#i-box"/></svg></span><div><span class="n">Main 1</span><b>Pharmacien</b><span>reçoit et range les boîtes</span></div></div>
+        <div class="hand"><span class="dot"><svg><use href="#i-user"/></svg></span><div><span class="n">Main 2</span><b>Préparateur</b><span>prépare la commande du service</span></div></div>
+        <div class="hand"><span class="dot"><svg><use href="#i-truck"/></svg></span><div><span class="n">Main 3</span><b>Agent de transport</b><span>porte les bacs scellés</span></div></div>
+        <div class="hand"><span class="dot"><svg><use href="#i-cab"/></svg></span><div><span class="n">Main 4</span><b>Service de soins</b><span>réceptionne et range l'armoire</span></div></div>
+        <div class="hand"><span class="dot"><svg><use href="#i-pill"/></svg></span><div><span class="n">Main 5</span><b>Infirmière</b><span>administre au lit du patient</span></div></div>
+      </div>
+      <div class="gap-note rv"><svg><use href="#i-link"/></svg><span>Avec Mediflow, les cinq mains écrivent dans le même journal. On sait toujours qui a fait quoi, quand, et avec quel lot.</span></div>
+    </div>
+  </section>
+
+
+  <section class="blister-sec" aria-labelledby="h-blister" data-floor="-1" data-place="Pharmacie centrale · préparation des doses">
+    <div class="wrap bl-grid">
+      <div class="sh rv"><span class="kicker">Dose unitaire</span>
+        <h2 id="h-blister">Un comprimé sort de la boîte. <span class="grad">Sa trace le suit.</span></h2>
+        <p class="intro">Chaque dose garde le lot et la péremption de sa boîte, jusqu'au patient. Faites défiler pour ouvrir la plaquette.</p>
+      </div>
+      <div class="blister" id="blister" aria-label="Plaquette de 10 comprimés de paracétamol, chaque dose porte son numéro de traçabilité">
+        <div class="bl-head"><b>Paracétamol 1&nbsp;g</b><span class="mono">Lot P2440 · exp. 04/2027</span></div>
+        <div class="bl-cells" id="bl-cells"></div>
+        <div class="bl-foot mono"><span id="bl-count">0 / 10 doses tracées</span><span>GTIN 03400935… </span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LE TRAJET ==================== -->
+  <section class="story" id="trajet" aria-labelledby="h-story" data-floor="-1" data-place="Ascenseur B · départ pharmacie">
+    <div class="aurora soft" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap head">
+      <div class="sh rv"><span class="kicker">Le trajet d'une dose</span>
+      <h2 id="h-story">Du quai de réception au lit du patient, <span class="grad">en quatre étapes.</span></h2>
+      <p class="intro">Suivez une boîte de paracétamol, lot P2440, à travers l'hôpital.</p></div>
+    </div>
+    <div class="doors" id="doors" aria-hidden="true"><div class="door l"><span>Ascenseur B</span></div><div class="door r"><span>Niveau −1 → 3</span></div></div>
+    <div class="pin" id="pin">
+      <div class="wrap">
+        <div class="rail" aria-hidden="true"><span class="track-line"></span><span class="prog" id="prog"></span><span class="stops"><i></i><i></i><i></i><i></i></span><span class="capsule" id="capsule">P2440</span></div>
+      </div>
+      <div class="wrap" style="overflow:visible">
+        <div class="track" id="track">
+          <!-- 1 -->
+          <article class="station" style="--c: var(--stock)" data-floor="-1" data-place="Pharmacie centrale · étagère 3">
+            <div>
+              <span class="st-num">Étape 1 sur 4 · 07:50</span><br>
+              <span class="st-tag"><i></i>Mediflow Stock</span>
+              <h3>La boîte entre en pharmacie.</h3>
+              <p>Un seul scan du DataMatrix remplit la fiche. Mediflow vérifie l'identifiant unique de la boîte, propose un emplacement et imprime l'étiquette.</p>
+              <ul><li><svg><use href="#i-check"/></svg>Produit, lot, péremption et n° de série lus automatiquement</li><li><svg><use href="#i-check"/></svg>Emplacements sur 6 niveaux, du bâtiment à l'étagère</li><li><svg><use href="#i-check"/></svg>Consommation suivie pour commander au bon moment</li></ul>
+            </div>
+            <div class="mock">
+              <div class="mh"><b>Entrée en stock</b><span class="pill ok">Identifiant vérifié</span></div>
+              <div class="scanbox"><div class="dm"><svg id="dm" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-label="Code DataMatrix de la boîte"></svg><span class="laser"></span></div>
+                <div class="kv"><div><span>Produit</span><b style="font-family:var(--f);letter-spacing:0">Paracétamol 1&nbsp;g</b></div><div><span>Lot</span><b class="typed" data-t="P2440">P2440</b></div><div><span>Péremption</span><b class="typed" data-t="04/2027">04/2027</b></div><div><span>Série</span><b class="typed" data-t="8H2K4P91">8H2K4P91</b></div></div></div>
+              <div class="kv"><div><span>Emplacement</span><b>PUI › A2 › Étagère 3</b></div><div><span>Quantité reçue</span><b>300</b></div></div>
+            </div>
+          </article>
+          <!-- 2 -->
+          <article class="station" style="--c: var(--transit)" data-floor="-1" data-place="Ascenseur B · en montée" data-ride="3">
+            <div>
+              <span class="st-num">Étape 2 sur 4 · 13:55</span><br>
+              <span class="st-tag"><i></i>Mediflow Transit</span>
+              <h3>Préparée, scellée, transportée.</h3>
+              <p>La commande du service est préparée avec les lots qui périment en premier. Les bacs sont scellés ; l'agent les prend en charge et les dépose par scan.</p>
+              <ul><li><svg><use href="#i-check"/></svg>Premier périmé, premier sorti, proposé automatiquement</li><li><svg><use href="#i-check"/></svg>Température des bacs froids suivie pendant le trajet</li><li><svg><use href="#i-check"/></svg>Un lot qui va périmer part en urgence là où il servira</li></ul>
+            </div>
+            <div class="mock">
+              <div class="mh"><b>Transport TR-2200</b><span class="pill info">En transit</span></div>
+              <div class="kv"><div><span>Bac</span><b>BAC-0412</b></div><div><span>Contenu</span><b>CMD-1041 · 3 lignes</b></div></div>
+              <div class="temp"><b id="temp">4,3 °C</b><span class="pill ok">Dans la plage 2 à 8 °C</span></div>
+              <svg class="spark" viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="12" width="300" height="30" fill="#F4FAEC"/><polyline id="spk" fill="none" stroke="#881337" stroke-width="2.5" stroke-linecap="round" points="0,30 40,29 80,31 120,28 160,27 200,26 240,25 300,24"/></svg>
+              <div class="route"><span>PUI · sous-sol</span><i>→</i><span>Ascenseur B</span><i>→</i><span>Cardiologie · 3e</span></div>
+              <div class="evs"><div><span class="t">13:55</span><span>Préparé et scellé · Marc D.</span></div><div><span class="t">14:02</span><span>Pris en charge · bacs scannés · Karim B.</span></div></div>
+            </div>
+          </article>
+          <!-- 3 -->
+          <article class="station" style="--c: var(--dose)" data-floor="3" data-place="Cardiologie · salle de soins">
+            <div>
+              <span class="st-num">Étape 3 sur 4 · 14:20</span><br>
+              <span class="st-tag"><i></i>Mediflow Dose</span>
+              <h3>L'armoire du service sait ce qu'elle contient.</h3>
+              <p>À la réception, le stock du service se met à jour. Sous le seuil, le réassort part tout seul vers Transit, et le chef de service peut être prévenu.</p>
+              <ul><li><svg><use href="#i-check"/></svg>Armoire, réfrigérateur et coffre des stupéfiants</li><li><svg><use href="#i-check"/></svg>Seuils et péremptions visibles d'un coup d'œil</li><li><svg><use href="#i-check"/></svg>Chaque administration décompte le stock</li></ul>
+            </div>
+            <div class="mock">
+              <div class="mh"><b>Armoire · Cardiologie</b><span class="pill warn">1 produit sous le seuil</span></div>
+              <div class="bars">
+                <div class="bar"><span>Paracétamol 1 g</span><span class="q">34 / 20</span><span class="g"><i style="--w:85%"></i></span></div>
+                <div class="bar"><span>Bisoprolol 2,5 mg</span><span class="q">12 / 6</span><span class="g"><i style="--w:86%"></i></span></div>
+                <div class="bar"><span>Ondansétron 4 mg</span><span class="q">8 / 4</span><span class="g"><i style="--w:80%"></i></span></div>
+                <div class="bar low"><span>Furosémide 40 mg</span><span class="q">3 / 6</span><span class="g"><i style="--w:21%"></i></span></div>
+                <div class="bar"><span>Metformine 500 mg</span><span class="q">10 / 6</span><span class="g"><i style="--w:71%"></i></span></div>
+              </div>
+              <div class="done" style="margin-top:14px"><svg><use href="#i-truck"/></svg>Réassort CMD-1043 envoyé à Transit · 14:21</div>
+            </div>
+          </article>
+          <!-- 4 -->
+          <article class="station" style="--c: var(--dose)" data-floor="3" data-place="Cardiologie · chambre 214">
+            <div>
+              <span class="st-num">Étape 4 sur 4 · 14:32</span><br>
+              <span class="st-tag"><i></i>Mediflow Dose</span>
+              <h3>Le bon médicament, au bon patient.</h3>
+              <p>Au lit du patient, deux bips : le bracelet, puis la dose. Mediflow vérifie les cinq « bons » et arrête tout en cas d'allergie ou de surdosage.</p>
+              <ul><li><svg><use href="#i-check"/></svg>Bon patient, bon médicament, bonne dose, bonne voie, bon moment</li><li><svg><use href="#i-check"/></svg>Suivi des prises « si besoin » sur 24 h</li><li><svg><use href="#i-check"/></svg>Avant de changer de patient, rien n'est oublié</li></ul>
+            </div>
+            <div class="mock">
+              <div class="mh"><b>MARTIN Lucie · Ch. 214</b><span class="pill ok">Tout est conforme</span></div>
+              <div class="checks"><div><svg><use href="#i-check"/></svg>Patient</div><div><svg><use href="#i-check"/></svg>Médicament</div><div><svg><use href="#i-check"/></svg>Dose</div><div><svg><use href="#i-check"/></svg>Voie</div><div><svg><use href="#i-check"/></svg>Moment</div></div>
+              <div class="kv"><div><span>Médicament</span><b>Paracétamol 1 g</b></div><div><span>Lot</span><b>P2440 · exp. 04/2027</b></div></div>
+              <div class="done" style="margin-top:12px"><svg><use href="#i-check"/></svg>Administration enregistrée à 14:32 · Camille R.</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+    <div class="wrap tail">
+      <div class="core-band rv"><span class="st-tag"><i></i>Mediflow Core</span><p>En dessous de tout, Core relie les quatre logiciels : comptes et droits, règles des catégories de produits, étiquettes, et un journal unique où rien ne s'efface.</p></div>
+    </div>
+  </section>
+
+  <!-- ==================== LES LOGICIELS ==================== -->
+  <section class="sec" id="logiciels" aria-labelledby="h-suite" data-floor="1" data-place="Direction des soins">
+    <div class="wrap">
+      <div class="sh rv"><span class="kicker">La suite</span>
+      <h2 id="h-suite">Quatre logiciels, <span class="grad">un seul fil.</span></h2>
+      <p class="intro">Chaque métier a son logiciel, avec sa couleur. Ils partagent la même traçabilité : un établissement peut commencer par un seul.</p></div>
+      <div class="suite">
+        <article class="app" style="--c: var(--core)"><span class="logo-sq">Co</span><h3>Mediflow Core<small>Le socle commun</small></h3><p>Comptes, droits et règles de toute la suite. Le journal unique de toutes les actions.</p><ul><li>Badge et double authentification par poste</li><li>Catégories et leurs règles</li><li>Étiquettes QR</li></ul><span class="who">Pour les administrateurs</span></article>
+        <article class="app" style="--c: var(--stock)"><span class="logo-sq">St</span><h3>Mediflow Stock<small>La gestion des stocks</small></h3><p>Entrées par DataMatrix, emplacements, péremptions et consommation.</p><ul><li>Péremptions pharmacie et services</li><li>Moyennes, pics, délais fournisseur</li><li>Commandes conseillées</li></ul><span class="who">Pour la pharmacie</span></article>
+        <article class="app" style="--c: var(--transit)"><span class="logo-sq">Tr</span><h3>Mediflow Transit<small>La circulation</small></h3><p>Préparation des commandes et transports par scan, du quai jusqu'au service.</p><ul><li>Premier périmé, premier sorti</li><li>Bacs scellés et froid suivi</li><li>Transferts urgents</li></ul><span class="who">Pour la préparation et le transport</span></article>
+        <article class="app" style="--c: var(--dose)"><span class="logo-sq">Do</span><h3>Mediflow Dose<small>Le volet patient</small></h3><p>L'administration au lit du patient, sur le poste du chariot de soins.</p><ul><li>Programmée et « si besoin »</li><li>Allergies, surdosage, 5 B</li><li>Stock du service</li></ul><span class="who">Pour les infirmiers et médecins</span></article>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="tube-sec" aria-labelledby="h-tube" data-floor="0" data-place="Réseau pneumatique · gare de départ">
+    <div class="wrap">
+      <div class="tube-top">
+        <div class="sh rv"><span class="kicker">Transfert urgent</span>
+          <h2 id="h-tube">Une ampoule manque aux urgences. <span class="grad">Elle part en 40 secondes.</span></h2>
+        </div>
+        <button type="button" class="btn dark mag" id="tube-go"><svg><use href="#i-next"/></svg>Envoyer une capsule</button>
+      </div>
+      <div class="tube" id="tube" aria-hidden="true">
+        <div class="station-pt a"><span class="mono">Gare 01</span><b>Pharmacie centrale</b><span>sous-sol</span></div>
+        <div class="pipe"><span class="glass"></span><span class="cap" id="cap"><i></i></span><span class="trail" id="trail"></span>
+          <span class="node n1" style="left:28%"><em>Ascenseur B</em></span><span class="node n2" style="left:56%"><em>Bloc opératoire</em></span><span class="node n3" style="left:80%"><em>Réanimation</em></span></div>
+        <div class="station-pt b"><span class="mono">Gare 07</span><b>Urgences</b><span>rez-de-chaussée</span></div>
+      </div>
+      <div class="tube-log mono" id="tube-log" aria-live="polite">Prêt · Morphine 10&nbsp;mg/1&nbsp;ml × 5 · capsule scellée</div>
+    </div>
+  </section>
+
+  <!-- ==================== DÉMONSTRATION ==================== -->
+  <section class="sec demo" id="demo" aria-labelledby="h-demo" data-floor="3" data-place="Cardiologie · chambre 214">
+    <div class="wrap">
+      <div class="demo-copy">
+        <div class="sh rv"><span class="kicker">À essayer</span>
+        <h2 id="h-demo">L'erreur arrêtée <span class="grad">avant qu'elle n'arrive.</span></h2>
+        <p class="intro">Mme MARTIN est allergique aux pénicillines. On lui a prescrit de l'amoxicilline. Scannez la dose pour voir ce qui se passe.</p></div>
+        <ol>
+          <li><div><b>Mediflow bloque l'administration</b><span>avec une explication claire, en rouge, icône et texte.</span></div></li>
+          <li><div><b>Le choix sûr est le bouton principal</b><span>Poursuivre demande un motif écrit.</span></div></li>
+          <li><div><b>Le médecin est prévenu, la tentative est archivée</b><span>même quand l'administration n'a pas eu lieu.</span></div></li>
+        </ol>
+      </div>
+      <div class="device" aria-live="polite">
+        <div class="top"><span class="sq"></span><b>Mediflow Dose</b><span>Lun. 16 nov. · 14:00</span></div>
+        <div class="patient"><div><b>MARTIN Lucie</b><small>Ch. 214 · 78 ans · Dr LEROY</small></div><span class="allergy"><svg><use href="#i-alert"/></svg>Allergie : pénicillines</span></div>
+        <div class="medline"><span class="tile"><svg><use href="#i-pill"/></svg></span><div><b>Amoxicilline 1 g</b><small>Intraveineuse · prévu à 14:00</small></div><button type="button" class="btn" id="d-scan"><svg><use href="#i-scan"/></svg>Scanner la dose</button></div>
+        <div class="steps" id="d-steps"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+        <div class="slabels"><span>Bracelet</span><span>Dose</span><span>Contrôle</span></div>
+        <div class="alertbox" id="d-alert" role="alert">
+          <div class="ah"><svg><use href="#i-alert"/></svg>Allergie détectée</div>
+          <p>MARTIN Lucie est allergique aux pénicillines. L'amoxicilline appartient à cette famille.</p>
+          <div class="row"><button type="button" class="btn cancel" id="d-cancel">Annuler l'administration</button><button type="button" class="btn go" aria-disabled="true" title="Un motif écrit est obligatoire">Poursuivre malgré l'alerte</button></div>
+        </div>
+        <div class="result" id="d-result"><div class="done"><svg><use href="#i-shield"/></svg><span>Administration annulée à 14:01. Dr LEROY est prévenu par messagerie sécurisée ; la tentative est archivée.</span></div><button type="button" class="replay" id="d-replay">Rejouer la démonstration</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BÉNÉFICES ==================== -->
+  <section class="sec" aria-labelledby="h-gains" data-floor="4" data-place="Direction de l'établissement">
+    <div class="wrap">
+      <div class="sh rv"><span class="kicker">Ce que l'établissement y gagne</span>
+      <h2 id="h-gains">Moins d'erreurs, moins de pertes, <span class="grad">plus de temps pour soigner.</span></h2></div>
+      <div class="gains">
+        <div class="gain rv"><span class="ic"><svg><use href="#i-shield"/></svg></span><div><h3>Moins d'erreurs d'administration</h3><p>Le bon patient et le bon médicament vérifiés par scan, les allergies et les surdosages arrêtés avant la prise.</p><div class="tags"><span>5 B</span><span>allergies croisées</span><span>dose max 24 h</span></div></div></div>
+        <div class="gain rv"><span class="ic"><svg><use href="#i-clock"/></svg></span><div><h3>Moins de médicaments perdus</h3><p>Les péremptions de la pharmacie et des services sur un même écran ; les lots courts en date envoyés là où ils serviront.</p><div class="tags"><span>quarantaine</span><span>transferts urgents</span></div></div></div>
+        <div class="gain rv"><span class="ic"><svg><use href="#i-chart"/></svg></span><div><h3>Des commandes au bon moment</h3><p>La consommation réelle, ses pics et le délai du fournisseur pour commander ni trop tôt, ni trop tard.</p><div class="tags"><span>moyenne / jour</span><span>pics</span><span>délai fournisseur</span></div></div></div>
+        <div class="gain rv"><span class="ic"><svg><use href="#i-doc"/></svg></span><div><h3>Une preuve en cas de contrôle</h3><p>Chaque mouvement est horodaté et signé, du quai au patient, et exportable en un clic.</p><div class="tags"><span>journal unique</span><span>export horodaté</span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SÉCURITÉ ==================== -->
+  <section class="sec trust" id="securite" aria-labelledby="h-trust" data-floor="-2" data-place="Salle des serveurs">
+    <div class="aurora soft" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <div>
+        <div class="sh rv"><span class="kicker">Sécurité et confidentialité</span>
+        <h2 id="h-trust">Des données de santé <span class="grad">traitées comme telles.</span></h2>
+        <p class="intro">Mediflow est conçu dès le départ pour les exigences des établissements de santé.</p></div>
+        <div class="tlist2">
+          <div class="rv"><svg><use href="#i-lock"/></svg><span><b>Rien ne s'efface</b>Chaque action est archivée. Une erreur se corrige par une nouvelle ligne, jamais en modifiant l'ancienne.</span></div>
+          <div class="rv"><svg><use href="#i-badge"/></svg><span><b>Badge et double authentification</b>Double authentification en début de poste, puis badge seul : sûr, sans ralentir les soignants.</span></div>
+          <div class="rv"><svg><use href="#i-shield"/></svg><span><b>Hébergement de données de santé</b>Conçu pour un hébergeur certifié HDS et pour le RGPD : chiffrement, droits par métier, accès tracés.</span></div>
+          <div class="rv"><svg><use href="#i-scan"/></svg><span><b>Lutte contre les médicaments falsifiés</b>L'identifiant unique de chaque boîte est vérifié à l'entrée en stock.</span></div>
+        </div>
+      </div>
+      <div class="chain" aria-label="Exemple de journal immuable">
+        <div class="hd"><b>Journal immuable</b><span class="live">chaque ligne scelle la précédente</span></div>
+        <div class="blocks"><div class="in" id="chain"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== APPEL FINAL ==================== -->
+  <section class="final" id="pilote" aria-labelledby="h-final" data-floor="0" data-place="Accueil">
+    <div class="wrap">
+      <div class="row">
+        <div class="final-l">
+        <canvas class="cross" id="cross" width="300" height="300" role="img" aria-label="Croix de pharmacie lumineuse animée"></canvas>
+        <h2 id="h-final" class="rv">Faites de votre établissement un <span class="grad">site pilote.</span></h2>
+        </div>
+        <div class="side rv">
+          <p>Mediflow est en développement, avec un bêta-test prévu au printemps 2027. Nous cherchons des pharmacies hospitalières et des services de soins pour construire l'outil avec eux.</p>
+          <div class="btns"><a class="btn pri mag" href="prototype/" target="_blank" rel="noopener">Essayer le prototype <svg><use href="#i-next"/></svg></a><a class="btn out mag" href="#trajet">Revoir le trajet</a></div>
+        </div>
+      </div>
+      <div class="pilot">
+        <div class="rv"><span class="mono">Pour vos équipes</span><b>Des tests sur le terrain</b><span>Vos soignants et pharmaciens essaient Mediflow ; chaque retour change le produit.</span></div>
+        <div class="rv"><span class="mono">Pour votre organisation</span><b>Votre circuit, pas un modèle</b><span>Vos emplacements, vos services, vos règles de catégories.</span></div>
+        <div class="rv"><span class="mono">Pour la suite</span><b>Un pas d'avance</b><span>Vous commencez avec un seul logiciel, et ajoutez les autres quand vous voulez.</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><svg><use href="#i-logo"/></svg>Mediflow</a>
+    <span>Projet EIP · Epitech · 2026–2027</span>
+    <span class="mono" style="font-size:13px">Données de démonstration fictives</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var G = window.gsap, ST = window.ScrollTrigger;
+  if (G && ST) G.registerPlugin(ST);
+
+  // Liens d'ancre : défilement doux en JS (scroll-behavior perturbe les mesures de l'épinglage)
+  $$('a[href^="#"]').forEach(function (a) { a.addEventListener('click', function (e) { var id = a.getAttribute('href'); var el = id.length > 1 && document.getElementById(id.slice(1)); if (!el) return; e.preventDefault(); var y = el.getBoundingClientRect().top + window.scrollY - ($('.nav').offsetHeight || 0); window.scrollTo({ top: Math.max(0, y), behavior: REDUCE ? 'auto' : 'smooth' }); }); });
+
+  // ---------- DataMatrix (illustratif, généré) ----------
+  (function () {
+    var svg = $('#dm'); var h = 2166136261, out = '';
+    var rnd = function () { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % 100; };
+    for (var y = 0; y < 18; y++) for (var x = 0; x < 18; x++) {
+      var on = x === 0 || y === 17 || (y === 0 && x % 2 === 0) || (x === 17 && y % 2 === 1) || (x > 0 && x < 17 && y > 0 && y < 17 && rnd() < 48);
+      if (on) out += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#151C1C"/>';
+    }
+    svg.innerHTML = out;
+  })();
+
+  // ---------- Ouverture : flux de modules qui convergent en une ligne ----------
+  (function () {
+    var cv = $('#flow'), ctx = cv.getContext('2d'); var W, H, dpr, P = [], mouse = { x: -9999, y: -9999 }, running = true, raf;
+    var cols = ['#5EEAD4', '#5EEAD4', '#2DD4BF', '#CCFBF1', '#9b6bd1', '#d0587e', '#4c9a6a', '#5b8af0'];
+    function size() {
+      dpr = Math.min(2, window.devicePixelRatio || 1); var r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(900, W * H / 1300)); P = [];
+      for (var i = 0; i < n; i++) P.push(spawn(Math.random() * W));
+    }
+    function spawn(x) { return { x: x, y0: Math.random() * H, s: 0.4 + Math.random() * 1.3, z: 1 + Math.random() * 2.6, c: cols[(Math.random() * cols.length) | 0], ph: Math.random() * 6.28, dx: 0, dy: 0 }; }
+    function frame(t) {
+      ctx.clearRect(0, 0, W, H);
+      var cy = H * 0.62, conv = W * 0.78;
+      for (var i = 0; i < P.length; i++) {
+        var p = P[i]; p.x += p.s * (1 + p.x / W);
+        if (p.x > W + 10) { var q = spawn(-10); P[i] = p = q; }
+        var k = Math.min(1, Math.max(0, p.x / conv)); k = k * k * (3 - 2 * k);
+        var y = p.y0 + (cy - p.y0) * k + Math.sin(t / 900 + p.ph + p.x / 140) * (1 - k) * 18;
+        var mx = p.x - mouse.x, my = y - mouse.y, d2 = mx * mx + my * my;
+        if (d2 < 14000) { var f = (1 - d2 / 14000) * 26; p.dx += mx / Math.sqrt(d2 + 1) * f * .08; p.dy += my / Math.sqrt(d2 + 1) * f * .08; }
+        p.dx *= .92; p.dy *= .92;
+        ctx.globalAlpha = (0.18 + 0.55 * k) * Math.min(1, p.x / 80 + .2);
+        ctx.fillStyle = k > .96 ? '#5EEAD4' : p.c;
+        ctx.fillRect(p.x + p.dx, y + p.dy, p.z, p.z);
+      }
+      ctx.globalAlpha = 1;
+      var g = ctx.createLinearGradient(conv * .92, 0, W, 0); g.addColorStop(0, 'rgba(94,234,212,0)'); g.addColorStop(1, 'rgba(94,234,212,.55)');
+      ctx.fillStyle = g; ctx.fillRect(conv * .92, cy - 1, W, 2);
+      if (running && !REDUCE) raf = requestAnimationFrame(frame);
+    }
+    size(); window.addEventListener('resize', function () { size(); if (REDUCE) frame(0); });
+    cv.parentElement.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    cv.parentElement.addEventListener('pointerleave', function () { mouse.x = mouse.y = -9999; });
+    if (REDUCE) { for (var w = 0; w < 400; w++) P.forEach(function (p) { p.x += p.s; if (p.x > W) p.x -= W; }); frame(0); return; }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { var v = en[0].isIntersecting; if (v && !running) { running = true; raf = requestAnimationFrame(frame); } else if (!v) { running = false; cancelAnimationFrame(raf); } }).observe(cv);
+    raf = requestAnimationFrame(frame);
+  })();
+
+  // ---------- Titre : les mots montent un par un ----------
+  (function () {
+    var h = $('.split'); if (!h) return;
+    var walk = function (node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (w) { if (!w) return; if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; } var o = document.createElement('span'); o.className = 'w'; var i = document.createElement('span'); i.textContent = w; o.appendChild(i); frag.appendChild(o); });
+          n.parentNode.replaceChild(frag, n);
+        } else if (n.nodeType === 1) walk(n);
+      });
+    };
+    walk(h);
+    if (G && !REDUCE) {
+      G.from('.split .w > span', { yPercent: 110, rotate: 4, duration: 1.1, ease: 'expo.out', stagger: .06, delay: .1 });
+      G.from(['.hero .eyebrow', '.hero .lead', '.hero .cta', '.hero .proof'], { y: 24, opacity: 0, duration: 1, ease: 'expo.out', stagger: .1, delay: .45 });
+      G.from('.ticker', { y: 40, opacity: 0, rotate: 1.5, duration: 1.3, ease: 'expo.out', delay: .6 });
+    }
+  })();
+
+  // ---------- Journal en direct (exemple) ----------
+  (function () {
+    var E = [
+      ['Stock', '#581C87', 'Entrée en stock', 'Paracétamol 1 g · lot P2440 · +300'],
+      ['Stock', '#581C87', 'Étiquette imprimée', 'PUI › Zone A › Étagère 3'],
+      ['Transit', '#881337', 'Préparé et scellé', 'CMD-1041 · BAC-0412'],
+      ['Transit', '#881337', 'Pris en charge', 'TR-2200 · 2 bacs scannés'],
+      ['Transit', '#881337', 'Température relevée', 'BAC-0412 · 4,3 °C'],
+      ['Transit', '#881337', 'Déposé au service', 'Cardiologie · salle de soins'],
+      ['Dose', '#14532D', 'Réception service', 'Armoire · stock mis à jour'],
+      ['Dose', '#14532D', 'Administration enregistrée', 'Ch. 214 · Paracétamol 1 g'],
+      ['Dose', '#14532D', 'Alerte allergie · annulée', 'Ch. 214 · Amoxicilline 1 g'],
+      ['Core', '#1D4ED8', 'Début de poste', 'Badge + double authentification'],
+      ['Stock', '#581C87', 'Transfert urgent', 'Insuline · lot I2290 → Pneumologie'],
+      ['Dose', '#14532D', 'Réévaluation douleur', 'Ch. 220 · EVA 6 → 2']
+    ];
+    var ul = $('#tlist'), i = 0, m = 14 * 60 + 2;
+    function item(e, cls) { var li = document.createElement('li'); if (cls) li.className = cls; var t = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+      li.innerHTML = '<span class="t"></span><span class="d"></span><span><b></b><small></small></span>'; li.querySelector('.t').textContent = t; li.querySelector('.d').style.background = e[1]; li.querySelector('b').textContent = e[2]; li.querySelector('small').textContent = e[0] + ' · ' + e[3]; return li; }
+    for (var k = 0; k < 6; k++) { ul.appendChild(item(E[i % E.length])); i++; m -= 3; }
+    m = 14 * 60 + 3; i = 6;
+    if (REDUCE) return;
+    setInterval(function () { if (document.hidden) return; var li = item(E[i % E.length], 'in'); i++; m += 1 + (i % 3); ul.insertBefore(li, ul.firstChild); if (ul.children.length > 8) ul.removeChild(ul.lastChild); }, 2300);
+  })();
+
+  // ---------- Journal immuable : blocs chaînés ----------
+  (function () {
+    var box = $('#chain'); var apps = { Stock: '#581C87', Transit: '#881337', Dose: '#14532D', Core: '#1D4ED8' };
+    var L = [['Stock', 'Entrée en stock', 'Paracétamol 1 g · P2440 · +300 · Sophie M.'], ['Transit', 'Préparé et scellé', 'CMD-1041 · BAC-0412 · Marc D.'], ['Transit', 'Pris en charge', 'TR-2200 · Karim B.'], ['Dose', 'Réception service', 'Cardiologie · Camille R.'], ['Dose', 'Administration', 'Ch. 214 · Paracétamol 1 g · Camille R.'], ['Core', 'Règles modifiées', 'Anticoagulants · double vérification · Nadia K.'], ['Stock', 'Quarantaine', 'Pantoprazole · PA880 · Sophie M.'], ['Dose', 'Alerte archivée', 'Ch. 214 · Amoxicilline · Dr LEROY prévenu']];
+    var hx = function (n) { var s = ''; var h = n * 2654435761 >>> 0; for (var i = 0; i < 8; i++) { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; s += (h % 16).toString(16); } return s; };
+    var html = ''; for (var r = 0; r < 2; r++) L.forEach(function (l, i) { var n = r * L.length + i + 1; html += '<div class="blk"><div class="l1"><span><i class="app-c" style="background:' + apps[l[0]] + '"></i>' + l[1] + '</span><span class="h">#' + hx(n) + '</span></div><div class="l2">' + l[2] + ' · scelle #' + hx(n - 1) + '</div></div>'; });
+    box.innerHTML = html;
+    if (G && !REDUCE) G.to(box, { yPercent: -50, duration: 28, ease: 'none', repeat: -1 });
+  })();
+
+  // ---------- Démonstration interactive de l'alerte ----------
+  (function () {
+    var scan = $('#d-scan'), steps = $$('#d-steps span'), al = $('#d-alert'), res = $('#d-result');
+    function reset() { steps.forEach(function (s) { s.className = ''; }); al.classList.remove('show'); res.classList.remove('show'); scan.disabled = false; scan.style.opacity = ''; }
+    scan.addEventListener('click', function () {
+      scan.disabled = true; scan.style.opacity = '.5';
+      var d = REDUCE ? 0 : 550;
+      setTimeout(function () { steps[0].className = 'on'; }, 0);
+      setTimeout(function () { steps[1].className = 'on'; }, d);
+      setTimeout(function () { steps[2].className = 'bad'; al.classList.add('show'); $('#d-cancel').focus({ preventScroll: true }); }, d * 2);
+    });
+    $('#d-cancel').addEventListener('click', function () { al.classList.remove('show'); res.classList.add('show'); });
+    $('#d-replay').addEventListener('click', reset);
+  })();
+
+  // ---------- Cartes : halo qui suit le pointeur, inclinaison légère ----------
+  $$('.app').forEach(function (c) {
+    c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(); var x = e.clientX - r.left, y = e.clientY - r.top; c.style.setProperty('--mx', x + 'px'); c.style.setProperty('--my', y + 'px'); if (!REDUCE) c.style.transform = 'perspective(900px) rotateX(' + ((y / r.height - .5) * -5) + 'deg) rotateY(' + ((x / r.width - .5) * 6) + 'deg) translateY(-4px)'; });
+    c.addEventListener('pointerleave', function () { c.style.transform = ''; });
+  });
+  // Boutons aimantés
+  if (!REDUCE) $$('.mag').forEach(function (b) {
+    b.addEventListener('pointermove', function (e) { var r = b.getBoundingClientRect(); b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * .18) + 'px,' + ((e.clientY - r.top - r.height / 2) * .28) + 'px)'; });
+    b.addEventListener('pointerleave', function () { b.style.transform = ''; });
+  });
+
+
+  // ---------- Cadran d'ascenseur : on monte et on descend avec le défilement ----------
+  (function () {
+    var lift = $('#lift'), pEl = $('#lift-p'); var cur = -1, place = pEl.textContent, timer, rideTimer;
+    var fmtF = function (f) { return f === 0 ? '0' : (f < 0 ? '−' : '') + Math.abs(f); };
+    function setFloor(f, label) {
+      f = +f;
+      if (label && label !== place) { place = label; pEl.textContent = label; }
+      if (f === cur) return;
+      var up = f > cur, box = $('.lift-floor'), olds = $$('.lift-floor .lf');
+      var nw = document.createElement('span'); nw.className = 'lf'; nw.textContent = fmtF(f);
+      lift.classList.toggle('going-up', up); lift.classList.toggle('going-dn', !up);
+      box.appendChild(nw);
+      if (!REDUCE && G) {
+        olds.forEach(function (o) { G.killTweensOf(o); G.to(o, { yPercent: up ? -100 : 100, opacity: 0, duration: .45, ease: 'power3.out', onComplete: function () { o.remove(); } }); });
+        G.fromTo(nw, { yPercent: up ? 100 : -100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .45, ease: 'power3.out' });
+      } else { olds.forEach(function (o) { o.remove(); }); }
+      cur = f;
+      clearTimeout(timer); lift.classList.add('ding');
+      timer = setTimeout(function () { lift.classList.remove('ding', 'going-up', 'going-dn'); }, 1400);
+    }
+    // Montée progressive pendant le transport (−1 → 3), un étage à la fois
+    function ride(from, to, label) {
+      clearTimeout(rideTimer); var f = from;
+      (function step() { setFloor(f, label); if (f === to) return; f += to > f ? 1 : -1; rideTimer = setTimeout(step, REDUCE ? 0 : 520); })();
+    }
+    window.__lift = { set: setFloor, ride: ride };
+    var targets = $$('section[data-floor]');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (e) {
+          if (!e.isIntersecting) return; var el = e.target;
+          if (el.id === 'trajet' && window.__inStory) return;
+          clearTimeout(rideTimer); setFloor(el.dataset.floor, el.dataset.place);
+        });
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      targets.forEach(function (t) { io.observe(t); });
+      // Sur mobile (pas d'épinglage), chaque étape du trajet est observée verticalement
+      var io2 = new IntersectionObserver(function (en) { en.forEach(function (e) { if (!e.isIntersecting || window.__inStory) return; var el = e.target; if (el.dataset.ride) ride(-1, +el.dataset.ride, el.dataset.place); else { clearTimeout(rideTimer); setFloor(el.dataset.floor, el.dataset.place); } }); }, { rootMargin: '-45% 0px -45% 0px' });
+      $$('.station').forEach(function (s) { io2.observe(s); });
+    }
+  })();
+
+
+  // ---------- Blister : les comprimés sortent un à un ----------
+  (function () {
+    var box = $('#bl-cells'); if (!box) return; var n = 10, html = '';
+    for (var i = 1; i <= n; i++) html += '<div class="cell"><span class="foil"></span><span class="pill"></span><span class="tag">P2440-' + String(i).padStart(2, '0') + '</span></div>';
+    box.innerHTML = html;
+    var cells = $$('#bl-cells .cell'), cnt = $('#bl-count');
+    function setP(p) {
+      var k = 0;
+      cells.forEach(function (c, i) {
+        var t = Math.max(0, Math.min(1, p * n - i)); var pill = c.querySelector('.pill'), tag = c.querySelector('.tag'), foil = c.querySelector('.foil');
+        pill.style.transform = 'translate(' + (t * (i % 2 ? 10 : -10)) + 'px,' + (-t * 46 + t * t * 90) + 'px) rotate(' + (t * (i % 2 ? 140 : -160)) + 'deg) scale(' + (1 - t * .25) + ')';
+        pill.style.opacity = String(1 - Math.max(0, t - .75) * 4);
+        foil.style.opacity = String(Math.min(1, t * 2));
+        tag.style.opacity = String(Math.max(0, t * 2 - 1)); tag.style.transform = 'translate(-50%,0) scale(' + (.6 + .4 * Math.min(1, t * 1.5)) + ')';
+        if (t >= .99) k++;
+      });
+      cnt.textContent = k + ' / ' + n + ' doses tracées';
+    }
+    if (!G || !ST || REDUCE) { setP(1); return; }
+    setP(0);
+    ST.create({ trigger: '#blister', start: 'top 75%', end: 'bottom 30%', scrub: .6, onUpdate: function (s) { setP(s.progress); } });
+  })();
+
+  // ---------- Réseau pneumatique : la capsule fuse ----------
+  (function () {
+    var cap = $('#cap'), trail = $('#trail'), pipe = $('.pipe'), log = $('#tube-log'), busy = false; if (!cap) return;
+    var nodes = $$('.pipe .node');
+    var vertical = function () { return window.matchMedia('(max-width: 760px)').matches; };
+    function send() {
+      if (busy) return; busy = true; nodes.forEach(function (x) { x.classList.remove('lit'); });
+      log.textContent = 'Départ 14:06:12 · Pharmacie centrale → Urgences · capsule scellée';
+      if (!G || REDUCE) { log.textContent = 'Arrivée 14:06:50 · Urgences · réception scannée par Inès T.'; nodes.forEach(function (x) { x.classList.add('lit'); }); busy = false; return; }
+      var v = vertical(), len = v ? pipe.clientHeight - 46 : pipe.clientWidth - 62;
+      var tl = G.timeline({ onComplete: function () { busy = false; } });
+      tl.set(cap, { x: 0, y: 0, scaleX: 1 }).set(trail, { width: 0, opacity: 1 })
+        .to(cap, { scaleX: .86, duration: .18, ease: 'power2.in' })
+        .to(cap, v ? { y: len, scaleY: 1.2, duration: 1.1, ease: 'power3.inOut' } : { x: len, scaleX: 1.25, duration: 1.1, ease: 'power3.inOut', onUpdate: function () { var x = G.getProperty(cap, 'x'); trail.style.width = Math.max(0, x) + 'px'; nodes.forEach(function (nd) { if (x / len * 100 + 4 >= parseFloat(nd.style.left)) nd.classList.add('lit'); }); } })
+        .to(cap, { scaleX: 1, scaleY: 1, duration: .35, ease: 'elastic.out(1, .4)' })
+        .to(trail, { opacity: 0, duration: .5 }, '<')
+        .add(function () { if (v) nodes.forEach(function (x) { x.classList.add('lit'); }); log.textContent = 'Arrivée 14:06:50 · Urgences · réception scannée par Inès T. · tracé dans le journal'; })
+        .to('.station-pt.b', { scale: 1.06, duration: .15, yoyo: true, repeat: 1, ease: 'power2.out' }, '<');
+    }
+    $('#tube-go').addEventListener('click', send);
+    if (G && ST && !REDUCE) ST.create({ trigger: '#tube', start: 'top 70%', once: true, onEnter: send });
+  })();
+
+  // ---------- Croix de pharmacie en LED ----------
+  (function () {
+    var cv = $('#cross'); if (!cv) return; var ctx = cv.getContext('2d'); var N = 15, S = 300 / N;
+    var isOn = function (x, y) { return (x >= 5 && x <= 9) || (y >= 5 && y <= 9); };
+    var modes = [
+      function (x, y, t) { var d = Math.hypot(x - 7, y - 7); return .5 + .5 * Math.sin(d * .9 - t * 4); },
+      function (x, y, t) { return ((x + y + Math.floor(t * 8)) % 6) < 3 ? 1 : .15; },
+      function (x, y, t) { var c = (t * 10) % (N + 6) - 3; return Math.abs(y - c) < 1.5 ? 1 : .18; },
+      function (x, y, t) { var b = Math.pow(Math.max(0, Math.sin(t * 3.2)), 8); var d = Math.hypot(x - 7, y - 7); return Math.max(.18, b * (1 - d / 11) + .3 * (d < 2.5)); },
+      function (x, y, t) { var wave = 7 + Math.round(Math.sin(x * .9 - t * 6) * 2 * (x % 3 === 1 ? 1.6 : .4)); return y === wave || (y === 7 && Math.abs(Math.sin(x - t * 6)) > .97) ? 1 : .14; }
+    ];
+    var t0 = performance.now();
+    function draw(now) {
+      var t = (now - t0) / 1000, m = modes[Math.floor(t / 4) % modes.length];
+      ctx.clearRect(0, 0, 300, 300);
+      for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+        if (!isOn(x, y)) continue; var v = REDUCE ? 1 : Math.max(.12, Math.min(1, m(x, y, t)));
+        ctx.fillStyle = 'rgba(45, 212, 191,' + v + ')';
+        ctx.beginPath(); ctx.arc(x * S + S / 2, y * S + S / 2, S * .36, 0, 6.283); ctx.fill();
+        if (v > .7) { ctx.fillStyle = 'rgba(204, 251, 241,' + (v - .7) * 2 + ')'; ctx.beginPath(); ctx.arc(x * S + S / 2, y * S + S / 2, S * .16, 0, 6.283); ctx.fill(); }
+      }
+      if (!REDUCE) requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  })();
+
+  // ---------- Animations liées au défilement ----------
+  if (!G || !ST || REDUCE) return;
+
+  // Apparitions : le contenu reste lisible au repos, il glisse simplement en place
+  $$('.rv').forEach(function (el) { G.from(el, { opacity: .12, filter: 'blur(10px)', duration: 1.1, ease: 'power2.out', clearProps: 'filter', scrollTrigger: { trigger: el, start: 'top 94%' } }); });
+  G.from('.hand .dot', { scale: .4, rotate: -20, opacity: .2, duration: .9, ease: 'back.out(1.8)', stagger: .12, scrollTrigger: { trigger: '#hands', start: 'top 85%' } });
+  G.fromTo('#hands-fill', { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: '#hands', start: 'top 80%', end: 'bottom 55%', scrub: .6 } });
+  G.from('.app', { y: 28, opacity: .2, duration: 1.1, ease: 'expo.out', stagger: .1, clearProps: 'transform', scrollTrigger: { trigger: '.suite', start: 'top 92%' } });
+
+  // Bande défilante : vitesse liée au défilement
+  var mq = $('#mq'), mx = 0, dir = -1, base = .6;
+  ST.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top', onUpdate: function (s) { dir = s.direction === 1 ? -1 : 1; base = .6 + Math.min(6, Math.abs(s.getVelocity()) / 300); } });
+  G.ticker.add(function () { var half = mq.scrollWidth / 2; mx += dir * base; base += (.6 - base) * .05; if (mx < -half) mx += half; if (mx > 0) mx -= half; mq.style.transform = 'translateX(' + mx + 'px)'; });
+
+  // Le trajet : épinglé et horizontal sur grand écran
+  ST.defaults({ refreshPriority: 0 });
+  var mm = G.matchMedia();
+  mm.add('(min-width: 901px)', function () {
+    var track = $('#track'), pin = $('#pin');
+    var dist = function () { return Math.max(0, track.scrollWidth - track.parentElement.clientWidth); };
+    var tl = G.timeline({ scrollTrigger: { trigger: pin, start: 'top top+=' + ($('.nav').offsetHeight + 10), end: function () { return '+=' + dist(); }, pin: true, scrub: .8, invalidateOnRefresh: true, anticipatePin: 1, refreshPriority: 10 } });
+    tl.fromTo(track, { x: 0 }, { x: function () { return -dist(); }, ease: 'none' }, 0)
+      .fromTo('#prog', { '--p': 0 }, { '--p': 1, ease: 'none' }, 0)
+      .fromTo('#capsule', { '--p': 0 }, { '--p': 1, ease: 'none' }, 0);
+    $$('.station').forEach(function (s) {
+      ST.create({ trigger: s, containerAnimation: tl.getChildren()[0], start: 'left 55%', end: 'right 55%', onToggle: function (self) { if (!self.isActive) return; window.__inStory = true; if (s.dataset.ride) window.__lift.ride(-1, +s.dataset.ride, s.dataset.place); else window.__lift.set(s.dataset.floor, s.dataset.place); } });
+      G.from(s.querySelector('.mock'), { scale: .9, rotate: 2, opacity: .3, ease: 'expo.out', duration: 1.2, scrollTrigger: { trigger: s, containerAnimation: tl.getChildren()[0], start: 'left 85%' } });
+    });
+    ST.create({ trigger: pin, start: 'top 60%', end: function () { return '+=' + (dist() + innerHeight * .6); }, onLeave: function () { window.__inStory = false; }, onLeaveBack: function () { window.__inStory = false; } });
+    G.fromTo('#doors', { '--o': 0 }, { '--o': 1, ease: 'power1.inOut', immediateRender: false, scrollTrigger: { trigger: '#trajet', start: 'top 80%', end: 'top 35%', scrub: true } });
+    return function () { G.set([track], { clearProps: 'transform' }); };
+  });
+  // Recalcule les positions une fois les polices chargées (sinon l'épinglage démarre trop tard)
+  var refresh = function () { ST.refresh(); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(refresh, 60); });
+  window.addEventListener('load', function () { setTimeout(refresh, 120); setTimeout(refresh, 1200); });
+  // Température : petite variation vivante
+  var tt = [4.3, 4.4, 4.2, 4.5, 4.3, 4.4];
+  var ti = 0; setInterval(function () { if (document.hidden) return; ti = (ti + 1) % tt.length; var el = $('#temp'); if (el) el.textContent = String(tt[ti]).replace('.', ',') + ' °C'; }, 1800);
+})();
+</script>
+</body>
+</html>
