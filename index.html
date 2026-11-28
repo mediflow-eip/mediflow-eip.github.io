@@ -545,6 +545,35 @@ footer { background: var(--deep); }
 .brand { padding: 4px 6px; }
 .hero .wrap { padding-top: 150px; }
 @media (max-width: 860px) { .nav { padding-top: 10px; } .nav .wrap { margin: 0 12px; padding-left: 12px; } .hero .wrap { padding-top: 120px; } }
+
+/* ---------- Section finale ---------- */
+.final { position: relative; background: var(--deep); color: var(--on-deep); padding-block: 140px 120px; overflow: hidden; text-align: center; }
+.final::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.final-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(48% 46% at 50% 26%, rgba(45, 212, 191, .3), transparent 70%), radial-gradient(40% 40% at 15% 90%, rgba(88, 28, 135, .22), transparent 70%), radial-gradient(40% 40% at 85% 85%, rgba(29, 78, 216, .2), transparent 70%); clip-path: circle(150% at 50% 22%); }
+.final-in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.final .kicker { align-self: center; background: rgba(94, 234, 212, .1); color: #99F6E4; }
+.final h2 { font-size: clamp(40px, 5.6vw, 80px); line-height: 1.02; letter-spacing: -.04em; max-width: 13ch; color: #fff; margin: 0; }
+.final-lead { font-size: 19px; color: var(--on-deep-2); max-width: 44ch; }
+.final .btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.final .btn.pri { background: linear-gradient(135deg, #99F6E4, #2DD4BF 55%, #14B8A6); color: #04110F; box-shadow: 0 12px 36px -10px rgba(45, 212, 191, .7); }
+.sign { position: relative; width: 190px; height: 190px; display: grid; place-items: center; margin-bottom: 6px; }
+.sign .cross { width: 150px; height: 150px; position: relative; z-index: 1; filter: drop-shadow(0 0 22px rgba(45, 212, 191, .65)); }
+.sign .halo { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(94, 234, 212, .35); animation: halo 3.2s ease-out infinite; }
+.sign .halo.h2 { animation-delay: 1.6s; }
+@keyframes halo { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+.final .pilot { margin-top: 56px; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; text-align: left; }
+.final .pilot div { padding: 24px; border-radius: 24px; background: linear-gradient(150deg, rgba(14, 42, 38, .75), rgba(4, 19, 17, .55)); box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .14); border: 0; display: flex; flex-direction: column; gap: 6px; }
+.final .pilot b { color: #fff; font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -.02em; margin-top: 8px; }
+.final .pilot span:not(.pi) { color: var(--on-deep-2); font-size: 15px; }
+.pi { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(94, 234, 212, .12); color: #5EEAD4; }
+.pi svg { width: 22px; height: 22px; }
+@media (max-width: 860px) { .final { padding-block: 100px 80px; } .final .pilot { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Révélation des titres mot à mot ---------- */
+.split2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.split2 .w > span { display: inline-block; will-change: transform; }
+/* ---------- Icônes qui se dessinent ---------- */
+.gain .ic svg, .pi svg, .tlist2 svg { stroke-dasharray: 90; stroke-dashoffset: 0; }
 </style>
 </head>
 <body>
@@ -585,11 +614,6 @@ footer { background: var(--deep); }
   </div>
 </header>
 
-<div class="lift" id="lift" aria-hidden="true">
-  <div class="lift-arrows"><span class="la up"><svg viewBox="0 0 12 10"><path d="M6 0l6 10H0z"/></svg></span><span class="la dn"><svg viewBox="0 0 12 10"><path d="M6 10L0 0h12z"/></svg></span></div>
-  <div class="lift-floor"><span class="lf">−1</span></div>
-  <div class="lift-txt"><small>Niveau</small><b id="lift-p">Pharmacie centrale · quai de réception</b></div>
-</div>
 <main id="top">
   <!-- ==================== OUVERTURE ==================== -->
   <section class="hero" aria-labelledby="h-hero" data-floor="-1" data-place="Pharmacie centrale · quai de réception">
@@ -620,7 +644,7 @@ footer { background: var(--deep); }
   <section class="sec" aria-labelledby="h-hands" data-floor="0" data-place="Hall · circulation">
     <div class="wrap">
       <div class="sh rv"><span class="kicker">Le constat</span>
-      <h2 id="h-hands">Avant d'arriver au patient, un médicament passe par <span class="grad">cinq mains.</span></h2>
+      <h2 id="h-hands" class="split2">Avant d'arriver au patient, un médicament passe par <span class="grad">cinq mains.</span></h2>
       <p class="intro">À chaque passage, une information peut se perdre : un lot, une date de péremption, une température, une signature. Mediflow fait de chaque passage un scan, et de chaque scan une preuve.</p></div>
       <div class="hands" id="hands">
         <span class="fill" id="hands-fill"></span>
@@ -638,7 +662,7 @@ footer { background: var(--deep); }
   <section class="blister-sec" aria-labelledby="h-blister" data-floor="-1" data-place="Pharmacie centrale · préparation des doses">
     <div class="wrap bl-grid">
       <div class="sh rv"><span class="kicker">Dose unitaire</span>
-        <h2 id="h-blister">Un comprimé sort de la boîte. <span class="grad">Sa trace le suit.</span></h2>
+        <h2 id="h-blister" class="split2">Un comprimé sort de la boîte. <span class="grad">Sa trace le suit.</span></h2>
         <p class="intro">Chaque dose garde le lot et la péremption de sa boîte, jusqu'au patient. Faites défiler pour ouvrir la plaquette.</p>
       </div>
       <div class="blister" id="blister" aria-label="Plaquette de 10 comprimés de paracétamol, chaque dose porte son numéro de traçabilité">
@@ -654,7 +678,7 @@ footer { background: var(--deep); }
     <div class="aurora soft" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap head">
       <div class="sh rv"><span class="kicker">Le trajet d'une dose</span>
-      <h2 id="h-story">Du quai de réception au lit du patient, <span class="grad">en quatre étapes.</span></h2>
+      <h2 id="h-story" class="split2">Du quai de réception au lit du patient, <span class="grad">en quatre étapes.</span></h2>
       <p class="intro">Suivez une boîte de paracétamol, lot P2440, à travers l'hôpital.</p></div>
     </div>
     <div class="doors" id="doors" aria-hidden="true"><div class="door l"><span>Ascenseur B</span></div><div class="door r"><span>Niveau −1 → 3</span></div></div>
@@ -747,7 +771,7 @@ footer { background: var(--deep); }
   <section class="sec" id="logiciels" aria-labelledby="h-suite" data-floor="1" data-place="Direction des soins">
     <div class="wrap">
       <div class="sh rv"><span class="kicker">La suite</span>
-      <h2 id="h-suite">Quatre logiciels, <span class="grad">un seul fil.</span></h2>
+      <h2 id="h-suite" class="split2">Quatre logiciels, <span class="grad">un seul fil.</span></h2>
       <p class="intro">Chaque métier a son logiciel, avec sa couleur. Ils partagent la même traçabilité : un établissement peut commencer par un seul.</p></div>
       <div class="suite">
         <article class="app" style="--c: var(--core)"><span class="logo-sq">Co</span><h3>Mediflow Core<small>Le socle commun</small></h3><p>Comptes, droits et règles de toute la suite. Le journal unique de toutes les actions.</p><ul><li>Badge et double authentification par poste</li><li>Catégories et leurs règles</li><li>Étiquettes QR</li></ul><span class="who">Pour les administrateurs</span></article>
@@ -763,7 +787,7 @@ footer { background: var(--deep); }
     <div class="wrap">
       <div class="tube-top">
         <div class="sh rv"><span class="kicker">Transfert urgent</span>
-          <h2 id="h-tube">Une ampoule manque aux urgences. <span class="grad">Elle part en 40 secondes.</span></h2>
+          <h2 id="h-tube" class="split2">Une ampoule manque aux urgences. <span class="grad">Elle part en 40 secondes.</span></h2>
         </div>
         <button type="button" class="btn dark mag" id="tube-go"><svg><use href="#i-next"/></svg>Envoyer une capsule</button>
       </div>
@@ -782,7 +806,7 @@ footer { background: var(--deep); }
     <div class="wrap">
       <div class="demo-copy">
         <div class="sh rv"><span class="kicker">À essayer</span>
-        <h2 id="h-demo">L'erreur arrêtée <span class="grad">avant qu'elle n'arrive.</span></h2>
+        <h2 id="h-demo" class="split2">L'erreur arrêtée <span class="grad">avant qu'elle n'arrive.</span></h2>
         <p class="intro">Mme MARTIN est allergique aux pénicillines. On lui a prescrit de l'amoxicilline. Scannez la dose pour voir ce qui se passe.</p></div>
         <ol>
           <li><div><b>Mediflow bloque l'administration</b><span>avec une explication claire, en rouge, icône et texte.</span></div></li>
@@ -810,7 +834,7 @@ footer { background: var(--deep); }
   <section class="sec" aria-labelledby="h-gains" data-floor="4" data-place="Direction de l'établissement">
     <div class="wrap">
       <div class="sh rv"><span class="kicker">Ce que l'établissement y gagne</span>
-      <h2 id="h-gains">Moins d'erreurs, moins de pertes, <span class="grad">plus de temps pour soigner.</span></h2></div>
+      <h2 id="h-gains" class="split2">Moins d'erreurs, moins de pertes, <span class="grad">plus de temps pour soigner.</span></h2></div>
       <div class="gains">
         <div class="gain rv"><span class="ic"><svg><use href="#i-shield"/></svg></span><div><h3>Moins d'erreurs d'administration</h3><p>Le bon patient et le bon médicament vérifiés par scan, les allergies et les surdosages arrêtés avant la prise.</p><div class="tags"><span>5 B</span><span>allergies croisées</span><span>dose max 24 h</span></div></div></div>
         <div class="gain rv"><span class="ic"><svg><use href="#i-clock"/></svg></span><div><h3>Moins de médicaments perdus</h3><p>Les péremptions de la pharmacie et des services sur un même écran ; les lots courts en date envoyés là où ils serviront.</p><div class="tags"><span>quarantaine</span><span>transferts urgents</span></div></div></div>
@@ -826,7 +850,7 @@ footer { background: var(--deep); }
     <div class="wrap">
       <div>
         <div class="sh rv"><span class="kicker">Sécurité et confidentialité</span>
-        <h2 id="h-trust">Des données de santé <span class="grad">traitées comme telles.</span></h2>
+        <h2 id="h-trust" class="split2">Des données de santé <span class="grad">traitées comme telles.</span></h2>
         <p class="intro">Mediflow est conçu dès le départ pour les exigences des établissements de santé.</p></div>
         <div class="tlist2">
           <div class="rv"><svg><use href="#i-lock"/></svg><span><b>Rien ne s'efface</b>Chaque action est archivée. Une erreur se corrige par une nouvelle ligne, jamais en modifiant l'ancienne.</span></div>
@@ -843,22 +867,18 @@ footer { background: var(--deep); }
   </section>
 
   <!-- ==================== APPEL FINAL ==================== -->
-  <section class="final" id="pilote" aria-labelledby="h-final" data-floor="0" data-place="Accueil">
-    <div class="wrap">
-      <div class="row">
-        <div class="final-l">
-        <canvas class="cross" id="cross" width="300" height="300" role="img" aria-label="Croix de pharmacie lumineuse animée"></canvas>
-        <h2 id="h-final" class="rv">Faites de votre établissement un <span class="grad">site pilote.</span></h2>
-        </div>
-        <div class="side rv">
-          <p>Mediflow est en développement, avec un bêta-test prévu au printemps 2027. Nous cherchons des pharmacies hospitalières et des services de soins pour construire l'outil avec eux.</p>
-          <div class="btns"><a class="btn pri mag" href="prototype/" target="_blank" rel="noopener">Essayer le prototype <svg><use href="#i-next"/></svg></a><a class="btn out mag" href="#trajet">Revoir le trajet</a></div>
-        </div>
-      </div>
+  <section class="final" id="pilote" aria-labelledby="h-final">
+    <div class="final-glow" id="final-glow" aria-hidden="true"></div>
+    <div class="wrap final-in">
+      <div class="sign" aria-hidden="true"><span class="halo"></span><span class="halo h2"></span><canvas class="cross" id="cross" width="300" height="300"></canvas></div>
+      <span class="kicker">Bêta-test · printemps 2027</span>
+      <h2 id="h-final" class="split2">Faites de votre établissement un <span class="grad">site pilote.</span></h2>
+      <p class="final-lead">Nous cherchons des pharmacies hospitalières et des services de soins pour construire Mediflow avec eux, sur le terrain.</p>
+      <div class="btns"><a class="btn pri mag" href="prototype/" target="_blank" rel="noopener">Essayer le prototype <svg><use href="#i-next"/></svg></a><a class="btn ghost mag" href="#trajet">Revoir le trajet</a></div>
       <div class="pilot">
-        <div class="rv"><span class="mono">Pour vos équipes</span><b>Des tests sur le terrain</b><span>Vos soignants et pharmaciens essaient Mediflow ; chaque retour change le produit.</span></div>
-        <div class="rv"><span class="mono">Pour votre organisation</span><b>Votre circuit, pas un modèle</b><span>Vos emplacements, vos services, vos règles de catégories.</span></div>
-        <div class="rv"><span class="mono">Pour la suite</span><b>Un pas d'avance</b><span>Vous commencez avec un seul logiciel, et ajoutez les autres quand vous voulez.</span></div>
+        <div><span class="pi"><svg><use href="#i-user"/></svg></span><b>Des tests sur le terrain</b><span>Vos soignants et pharmaciens essaient Mediflow ; chaque retour change le produit.</span></div>
+        <div><span class="pi"><svg><use href="#i-box"/></svg></span><b>Votre circuit, pas un modèle</b><span>Vos emplacements, vos services, vos règles de catégories.</span></div>
+        <div><span class="pi"><svg><use href="#i-link"/></svg></span><b>Commencez petit</b><span>Un seul logiciel pour démarrer, les autres quand vous voulez.</span></div>
       </div>
     </div>
   </section>
@@ -908,6 +928,22 @@ footer { background: var(--deep); }
     }
     window.addEventListener('scroll', pick, { passive: true }); window.addEventListener('resize', function () { cur = null; pick(); }); pick();
   })();
+
+
+  // ---------- Titres : découpage en mots (révélés au défilement) ----------
+  function splitWords(h) {
+    var walk = function (node, grad) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (w) { if (!w) return; if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; } var o = document.createElement('span'); o.className = 'w'; var i = document.createElement('span'); i.textContent = w; if (grad) i.className = 'grad'; o.appendChild(i); frag.appendChild(o); });
+          n.parentNode.replaceChild(frag, n);
+        } else if (n.nodeType === 1) { var g = grad || n.classList.contains('grad'); if (n.classList.contains('grad')) n.classList.remove('grad'); walk(n, g); }
+      });
+    };
+    walk(h, false);
+  }
+  $$('.split2').forEach(splitWords);
 
   // ---------- DataMatrix (illustratif, généré) ----------
   (function () {
@@ -1041,47 +1077,6 @@ footer { background: var(--deep); }
   });
 
 
-  // ---------- Cadran d'ascenseur : on monte et on descend avec le défilement ----------
-  (function () {
-    var lift = $('#lift'), pEl = $('#lift-p'); var cur = -1, place = pEl.textContent, timer, rideTimer;
-    var fmtF = function (f) { return f === 0 ? '0' : (f < 0 ? '−' : '') + Math.abs(f); };
-    function setFloor(f, label) {
-      f = +f;
-      if (label && label !== place) { place = label; pEl.textContent = label; }
-      if (f === cur) return;
-      var up = f > cur, box = $('.lift-floor'), olds = $$('.lift-floor .lf');
-      var nw = document.createElement('span'); nw.className = 'lf'; nw.textContent = fmtF(f);
-      lift.classList.toggle('going-up', up); lift.classList.toggle('going-dn', !up);
-      box.appendChild(nw);
-      if (!REDUCE && G) {
-        olds.forEach(function (o) { G.killTweensOf(o); G.to(o, { yPercent: up ? -100 : 100, opacity: 0, duration: .45, ease: 'power3.out', onComplete: function () { o.remove(); } }); });
-        G.fromTo(nw, { yPercent: up ? 100 : -100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .45, ease: 'power3.out' });
-      } else { olds.forEach(function (o) { o.remove(); }); }
-      cur = f;
-      clearTimeout(timer); lift.classList.add('ding');
-      timer = setTimeout(function () { lift.classList.remove('ding', 'going-up', 'going-dn'); }, 1400);
-    }
-    // Montée progressive pendant le transport (−1 → 3), un étage à la fois
-    function ride(from, to, label) {
-      clearTimeout(rideTimer); var f = from;
-      (function step() { setFloor(f, label); if (f === to) return; f += to > f ? 1 : -1; rideTimer = setTimeout(step, REDUCE ? 0 : 520); })();
-    }
-    window.__lift = { set: setFloor, ride: ride };
-    var targets = $$('section[data-floor]');
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (en) {
-        en.forEach(function (e) {
-          if (!e.isIntersecting) return; var el = e.target;
-          if (el.id === 'trajet' && window.__inStory) return;
-          clearTimeout(rideTimer); setFloor(el.dataset.floor, el.dataset.place);
-        });
-      }, { rootMargin: '-45% 0px -45% 0px' });
-      targets.forEach(function (t) { io.observe(t); });
-      // Sur mobile (pas d'épinglage), chaque étape du trajet est observée verticalement
-      var io2 = new IntersectionObserver(function (en) { en.forEach(function (e) { if (!e.isIntersecting || window.__inStory) return; var el = e.target; if (el.dataset.ride) ride(-1, +el.dataset.ride, el.dataset.place); else { clearTimeout(rideTimer); setFloor(el.dataset.floor, el.dataset.place); } }); }, { rootMargin: '-45% 0px -45% 0px' });
-      $$('.station').forEach(function (s) { io2.observe(s); });
-    }
-  })();
 
 
   // ---------- Blister : les comprimés sortent un à un ----------
@@ -1160,10 +1155,25 @@ footer { background: var(--deep); }
   if (!G || !ST || REDUCE) return;
 
   // Apparitions : le contenu reste lisible au repos, il glisse simplement en place
-  $$('.rv').forEach(function (el) { G.from(el, { opacity: .12, filter: 'blur(10px)', duration: 1.1, ease: 'power2.out', clearProps: 'filter', scrollTrigger: { trigger: el, start: 'top 94%' } }); });
+  $$('.rv').forEach(function (el) { var t = el.matches('.sh') ? el.querySelectorAll('.kicker, .intro') : [el]; if (!t.length) return; G.from(t, { opacity: .12, y: 12, filter: 'blur(8px)', duration: 1.1, ease: 'power2.out', stagger: .12, clearProps: 'filter,transform', scrollTrigger: { trigger: el, start: 'top 94%', once: true } }); });
   G.from('.hand .dot', { scale: .4, rotate: -20, opacity: .2, duration: .9, ease: 'back.out(1.8)', stagger: .12, scrollTrigger: { trigger: '#hands', start: 'top 85%' } });
   G.fromTo('#hands-fill', { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: '#hands', start: 'top 80%', end: 'bottom 55%', scrub: .6 } });
-  G.from('.app', { y: 28, opacity: .2, duration: 1.1, ease: 'expo.out', stagger: .1, clearProps: 'transform', scrollTrigger: { trigger: '.suite', start: 'top 92%' } });
+  var mmCards = G.matchMedia();
+  mmCards.add('(min-width: 1001px)', function () {
+    var cards = $$('.app'), suite = $('.suite');
+    G.from(cards, { x: function (i, el) { var r = el.getBoundingClientRect(), s = suite.getBoundingClientRect(); return (s.left + s.width / 2) - (r.left + r.width / 2); }, rotate: function (i) { return (i - 1.5) * 7; }, y: function (i) { return Math.abs(i - 1.5) * 18 + 40; }, ease: 'power3.out', scrollTrigger: { trigger: suite, start: 'top 88%', end: 'top 40%', scrub: .8 } });
+  });
+  mmCards.add('(max-width: 1000px)', function () { G.from('.app', { y: 28, opacity: .2, duration: 1.1, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.suite', start: 'top 92%', once: true } }); });
+
+
+  // Titres : chaque mot monte derrière un masque
+  $$('.split2').forEach(function (h) { G.from(h.querySelectorAll('.w > span'), { yPercent: 115, rotate: 3, duration: 1, ease: 'expo.out', stagger: .045, scrollTrigger: { trigger: h, start: 'top 90%', once: true } }); });
+  // Icônes : le trait se dessine
+  $$('.gain .ic svg, .pi svg, .tlist2 svg').forEach(function (sv) { G.fromTo(sv, { strokeDashoffset: 90 }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut', scrollTrigger: { trigger: sv, start: 'top 92%', once: true } }); });
+  // Section finale : l'enseigne s'allume et la lumière s'étend
+  G.fromTo('#final-glow', { clipPath: 'circle(0% at 50% 22%)' }, { clipPath: 'circle(150% at 50% 22%)', ease: 'none', scrollTrigger: { trigger: '.final', start: 'top 85%', end: 'top 15%', scrub: .6 } });
+  G.from('.sign', { scale: .4, opacity: .2, rotate: -45, duration: 1.4, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.final', start: 'top 70%', once: true } });
+  G.from('.final .pilot > div', { y: 30, opacity: .2, duration: 1, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: '.final .pilot', start: 'top 95%', once: true } });
 
   // Bande défilante : vitesse liée au défilement
   var mq = $('#mq'), mx = 0, dir = -1, base = .6;
@@ -1181,10 +1191,8 @@ footer { background: var(--deep); }
       .fromTo('#prog', { '--p': 0 }, { '--p': 1, ease: 'none' }, 0)
       .fromTo('#capsule', { '--p': 0 }, { '--p': 1, ease: 'none' }, 0);
     $$('.station').forEach(function (s) {
-      ST.create({ trigger: s, containerAnimation: tl.getChildren()[0], start: 'left 55%', end: 'right 55%', onToggle: function (self) { if (!self.isActive) return; window.__inStory = true; if (s.dataset.ride) window.__lift.ride(-1, +s.dataset.ride, s.dataset.place); else window.__lift.set(s.dataset.floor, s.dataset.place); } });
       G.from(s.querySelector('.mock'), { scale: .9, rotate: 2, opacity: .3, ease: 'expo.out', duration: 1.2, scrollTrigger: { trigger: s, containerAnimation: tl.getChildren()[0], start: 'left 85%' } });
     });
-    ST.create({ trigger: pin, start: 'top 60%', end: function () { return '+=' + (dist() + innerHeight * .6); }, onLeave: function () { window.__inStory = false; }, onLeaveBack: function () { window.__inStory = false; } });
     G.fromTo('#doors', { '--o': 0 }, { '--o': 1, ease: 'power1.inOut', immediateRender: false, scrollTrigger: { trigger: '#trajet', start: 'top 80%', end: 'top 35%', scrub: true } });
     return function () { G.set([track], { clearProps: 'transform' }); };
   });
