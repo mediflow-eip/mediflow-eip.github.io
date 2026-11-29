@@ -784,6 +784,28 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 .tour.pano .hud-steps li { pointer-events: auto; cursor: pointer; }
 .tour.pano .hud-card { bottom: 28px; }
 @media (max-width: 860px) { .tour.pano .hud-card { bottom: 86px; } .pano-nav { bottom: 24px; right: 50%; transform: translateX(50%); } .hs .lab { font-size: 12px; } }
+
+/* Cabine d'ascenseur entre le sous-sol et le 3e étage */
+.lift-ov { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: none; }
+.lift-ov.on { display: block; }
+.lo-door { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #8E9A99, #C9D2D1 45%, #A6B1B0 60%, #7D8988); box-shadow: inset 0 0 40px rgba(0, 0, 0, .35); transition: transform .7s cubic-bezier(.6, 0, .3, 1); }
+.lo-door.l { left: 0; transform: translateX(-100%); border-right: 2px solid #5E6A69; }
+.lo-door.r { right: 0; transform: translateX(100%); border-left: 2px solid #5E6A69; background: linear-gradient(270deg, #8E9A99, #C9D2D1 45%, #A6B1B0 60%, #7D8988); }
+.lift-ov.closing .lo-door { transform: translateX(0); }
+.lo-panel { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.9); opacity: 0; transition: opacity .3s .5s, transform .3s .5s; display: grid; justify-items: center; gap: 6px; padding: 18px 26px; border-radius: 18px; background: #0B1312; box-shadow: 0 0 0 2px #2B3433, 0 20px 40px rgba(0, 0, 0, .5); }
+.lift-ov.closing .lo-panel { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.lo-lbl { font-size: 13px; color: #9FB9B5; }
+.lo-n { font-size: 64px; line-height: 1; font-weight: 600; color: #5EEAD4; text-shadow: 0 0 18px rgba(94, 234, 212, .8); min-width: 110px; text-align: center; }
+.lo-arrow { color: #5EEAD4; font-size: 18px; animation: loup .6s ease-in-out infinite alternate; }
+@keyframes loup { to { transform: translateY(-5px); opacity: .5; } }
+.lo-sub { font-size: 13px; color: #CCFBF1; }
+.lift-ov.ding .lo-panel { box-shadow: 0 0 0 2px #5EEAD4, 0 0 40px rgba(94, 234, 212, .6); }
+
+/* Bande défilante : mouvement régulier, sans lien avec le défilement */
+.marquee .row { animation: mq 46s linear infinite; }
+@keyframes mq { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+.marquee:hover .row { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .marquee .row { animation: none; } }
 </style>
 </head>
 <body>
@@ -895,6 +917,7 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
         <canvas id="pano-canvas" aria-label="Photo 360° : faites glisser pour regarder autour"></canvas>
         <div class="hotspots" id="hotspots"></div>
         <div class="pano-fade" id="pano-fade" aria-hidden="true"></div>
+        <div class="lift-ov" id="lift-ov" aria-hidden="true"><div class="lo-door l"></div><div class="lo-door r"></div><div class="lo-panel"><span class="lo-lbl">Ascenseur B</span><span class="lo-n mono" id="lift-ov-n">−1</span><span class="lo-arrow">▲</span><span class="lo-sub mono">Bac isotherme · 4,3 °C · scellé</span></div></div>
         <span class="pano-help" id="pano-help">Faites glisser pour regarder autour · cliquez sur les flèches pour avancer</span>
         <div class="pano-nav"><button type="button" class="prev" id="pano-prev" aria-label="Étape précédente"><svg><use href="#i-next"/></svg></button><button type="button" class="next" id="pano-next" aria-label="Étape suivante"><svg><use href="#i-next"/></svg></button></div>
         <div class="tour-vignette" aria-hidden="true"></div>
@@ -1068,7 +1091,7 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
   <div class="wrap">
     <a class="brand" href="#top"><svg><use href="#i-logo"/></svg>Mediflow</a>
     <span>Projet EIP · Epitech · 2026–2027</span>
-    <span class="mono" style="font-size:13px">Données de démonstration fictives</span>
+    <span class="mono" style="font-size:13px">Données de démonstration fictives · photos 360° : Poly Haven (CC0)</span>
   </div>
 </footer>
 
@@ -1349,7 +1372,7 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
         .add(function () { if (v) nodes.forEach(function (x) { x.classList.add('lit'); }); log.textContent = 'Arrivée 14:06:50 · Urgences · réception scannée par Inès T. · tracé dans le journal'; })
         .to('.station-pt.b', { scale: 1.06, duration: .15, yoyo: true, repeat: 1, ease: 'power2.out' }, '<');
     }
-    if (G && ST && !REDUCE) ST.create({ trigger: '#tube', start: 'top 70%', once: true, onEnter: send });
+    if (G && ST && !REDUCE) ST.create({ trigger: '#tube', start: 'top 75%', end: 'bottom 25%', onEnter: send, onEnterBack: send });
   })();
 
   // ---------- Croix de pharmacie en LED ----------
@@ -1553,13 +1576,20 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 
   // ---------- Visite en photos 360° (activée quand les photos sont présentes dans tour/) ----------
   // Réglages par photo : yaw = direction de départ (degrés), hotspots = flèches (yaw/pitch en degrés) vers l'étape suivante ou précédente.
+  // u, v = position dans la photo (0 à 1, de gauche à droite et de haut en bas). Photos : Poly Haven (CC0).
   var PANOS = [
-    { file: 'tour/1-pharmacie.jpg', yaw: 0, lv: '−1', go: [{ yaw: 30, pitch: -12, to: 1, label: 'Vers la préparation' }], info: [{ yaw: -20, pitch: -4, text: 'Étagère 3 · lot P2440' }] },
-    { file: 'tour/2-preparation.jpg', yaw: 0, lv: '−1', go: [{ yaw: 25, pitch: -12, to: 2, label: 'Vers l\'ascenseur' }, { yaw: 180, pitch: -12, to: 0, label: 'Pharmacie' }], info: [{ yaw: -15, pitch: -8, text: 'Bac BAC-0412 scellé' }] },
-    { file: 'tour/3-ascenseur.jpg', yaw: 0, lv: '3', go: [{ yaw: 0, pitch: -10, to: 3, label: 'Sortir au 3e étage' }, { yaw: 180, pitch: -12, to: 1, label: 'Préparation' }], info: [{ yaw: -30, pitch: 0, text: 'Bac isotherme · 4,3 °C' }] },
-    { file: 'tour/4-salle-de-soins.jpg', yaw: 0, lv: '3', go: [{ yaw: 40, pitch: -12, to: 4, label: 'Vers la chambre 214' }, { yaw: 180, pitch: -12, to: 2, label: 'Ascenseur' }], info: [{ yaw: -25, pitch: -2, text: 'Armoire · Paracétamol 34 / 20' }] },
-    { file: 'tour/5-chambre-214.jpg', yaw: 0, lv: '3', go: [{ yaw: 180, pitch: -12, to: 3, label: 'Salle de soins' }], info: [{ yaw: 10, pitch: -10, text: '5 B vérifiés · 14:32' }] }
+    { file: 'tour/pharmacie.jpg', u: .70, lv: '−1', go: [{ u: .5, v: .56, to: 1, label: 'Vers le poste de préparation' }], info: [{ u: .72, v: .44, text: 'Étagère 3 · lot P2440 · 300 boîtes' }, { u: .6, v: .5, text: 'Entrée scannée · DataMatrix vérifié' }] },
+    { file: 'tour/pharmacie.jpg', u: .12, lv: '−1', go: [{ u: .5, v: .56, to: 2, label: 'Prendre l\'ascenseur B' }, { u: .72, v: .6, to: 0, label: 'Étagères' }], info: [{ u: .1, v: .8, text: 'Bac BAC-0412 · scellé · Karim B.' }, { u: .2, v: .5, text: 'Lots qui périment en premier' }] },
+    { lift: true, lv: '3' },
+    { file: 'tour/salle-de-soins.jpg', u: .93, lv: '3', go: [{ u: .48, v: .58, to: 4, label: 'Vers la chambre 214' }], info: [{ u: .97, v: .5, text: 'Armoire · Paracétamol 34 / 20' }, { u: .87, v: .72, text: 'Bac réceptionné · 14:08' }] },
+    { file: 'tour/chambre-214.jpg', u: .9, lv: '3', go: [{ u: .6, v: .58, to: 3, label: 'Salle de soins' }], info: [{ u: .92, v: .64, text: 'MARTIN Lucie · bracelet scanné' }, { u: .84, v: .52, text: 'Paracétamol 1 g · 5 B vérifiés · 14:32' }] }
   ];
+  var MOBILE = window.innerWidth < 760;
+  PANOS.forEach(function (p) {
+    if (p.file && MOBILE) p.file = p.file.replace('.jpg', '-mobile.jpg');
+    if (p.u != null) p.yaw = p.u * 360 + 90;
+    (p.go || []).concat(p.info || []).forEach(function (h) { h.yaw = h.u * 360 + 90; h.pitch = (.5 - h.v) * 180; });
+  });
   function startPano(T) {
     var sec = $('#trajet'), cv = $('#pano-canvas'), hsBox = $('#hotspots'), fade = $('#pano-fade'), help = $('#pano-help');
     sec.classList.add('pano'); window.__tour3dOff = true;
@@ -1569,7 +1599,7 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
     var mat = new T.MeshBasicMaterial({ color: 0xffffff }); scene.add(new T.Mesh(geo, mat));
     var loader = new T.TextureLoader(), cache = {}, cur = -1, yaw = 0, pitch = 0, vy = 0, drag = null, idle = 0, vis = false, raf = null, fov = 75, fovT = 75;
     function size() { var w = cv.clientWidth, h = cv.clientHeight; r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    function tex(i, cb) { if (cache[i]) return cb(cache[i]); loader.load(PANOS[i].file, function (t) { t.minFilter = T.LinearFilter; t.generateMipmaps = false; if (T.sRGBEncoding) t.encoding = T.sRGBEncoding; cache[i] = t; cb(t); }); }
+    function tex(i, cb) { var f = PANOS[i].file; if (!f) return cb(null); if (cache[f]) return cb(cache[f]); loader.load(f, function (t) { t.minFilter = T.LinearFilter; t.generateMipmaps = false; if (T.sRGBEncoding) t.encoding = T.sRGBEncoding; cache[f] = t; cb(t); }); }
     function hotspots() {
       var p = PANOS[cur]; hsBox.innerHTML = '';
       p.go.concat(p.info).forEach(function (h) {
@@ -1595,17 +1625,29 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
       if (s) { $('#hud-tag').style.setProperty('--c', s.c); $('#hud-tag span').textContent = s.tag; $('#hud-title').textContent = s.h; $('#hud-text').textContent = s.p; $('#hud-det').textContent = s.d; }
       $('#pano-prev').disabled = i === 0; $('#pano-next').disabled = i === PANOS.length - 1;
     }
+    var lift = $('#lift-ov'), liftN = $('#lift-ov-n'), lifting = false;
+    function ride(from, to) {
+      lifting = true; setHud(2); lift.classList.add('on', 'closing'); var steps = ['−1', '0', '1', '2', '3'], k = 0; liftN.textContent = steps[0];
+      var dt = REDUCE ? 0 : 650;
+      setTimeout(function () {
+        var it = setInterval(function () { k++; liftN.textContent = steps[k]; $('#hud-n').textContent = steps[k]; if (k >= steps.length - 1) { clearInterval(it); lift.classList.add('ding');
+          setTimeout(function () { lift.classList.remove('closing', 'ding'); lifting = false; cur = -1; go(to); setTimeout(function () { lift.classList.remove('on'); }, REDUCE ? 0 : 700); }, REDUCE ? 0 : 500); } }, dt);
+      }, REDUCE ? 0 : 700);
+    }
     function go(i) {
-      if (i === cur || i < 0 || i >= PANOS.length) return; var first = cur < 0;
+      if (lifting || i === cur || i < 0 || i >= PANOS.length) return;
+      if (PANOS[i].lift) { if (cur === 3) return go(1); return ride(1, 3); }
+      if (cur === 1 && i === 3) return ride(1, 3);
+      var first = cur < 0;
       fovT = 52; fade.classList.add('on');
       tex(i, function (t) {
-        setTimeout(function () { mat.map = t; mat.needsUpdate = true; cur = i; yaw = PANOS[i].yaw * Math.PI / 180; pitch = 0; fov = 85; fovT = 75; hotspots(); setHud(i); fade.classList.remove('on'); start(); if (i + 1 < PANOS.length) tex(i + 1, function () {}); }, first || REDUCE ? 0 : 420);
+        setTimeout(function () { mat.map = t; mat.needsUpdate = true; cur = i; yaw = PANOS[i].yaw * Math.PI / 180; pitch = 0; fov = 85; fovT = 75; hotspots(); setHud(i); fade.classList.remove('on'); start(); var nx = i + 1 < PANOS.length && PANOS[i + 1].lift ? i + 2 : i + 1; if (nx < PANOS.length) tex(nx, function () {}); }, first || REDUCE ? 0 : 420);
       });
     }
     cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch }; cv.setPointerCapture(e.pointerId); help.style.opacity = '0'; idle = 0; });
     cv.addEventListener('pointermove', function (e) { if (!drag) return; var k = 0.0035 * (75 / fov); yaw = drag.yaw - (e.clientX - drag.x) * k; pitch = Math.max(-1.2, Math.min(1.2, drag.pitch + (e.clientY - drag.y) * k)); start(); });
     cv.addEventListener('pointerup', function () { drag = null; }); cv.addEventListener('pointercancel', function () { drag = null; });
-    $('#pano-prev').addEventListener('click', function () { go(cur - 1); }); $('#pano-next').addEventListener('click', function () { go(cur + 1); });
+    $('#pano-prev').addEventListener('click', function () { go(cur === 3 ? 1 : cur - 1); }); $('#pano-next').addEventListener('click', function () { go(cur === 1 ? 2 : cur + 1); });
     $$('#hud-steps li').forEach(function (li, k) { li.addEventListener('click', function () { go(k); }); });
     function frame(now) {
       raf = null; idle++;
@@ -1650,12 +1692,7 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
   G.fromTo('#final-glow', { clipPath: 'circle(0% at 50% 22%)' }, { clipPath: 'circle(150% at 50% 22%)', ease: 'none', scrollTrigger: { trigger: '.final', start: 'top 85%', end: 'top 15%', scrub: .6 } });
   G.from('.final .pilot > div', { y: 30, opacity: .2, duration: 1, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: '.final .pilot', start: 'top 95%', once: true } });
 
-  // Bande défilante : vitesse liée au défilement
-  var mq = $('#mq'), mx = 0, dir = -1, base = .6;
-  ST.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top', onUpdate: function (s) { dir = s.direction === 1 ? -1 : 1; base = .6 + Math.min(6, Math.abs(s.getVelocity()) / 300); } });
-  var mqHalf = mq.scrollWidth / 2, mqOn = true; window.addEventListener('resize', function () { mqHalf = mq.scrollWidth / 2; });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { mqOn = en[0].isIntersecting; }).observe(mq);
-  G.ticker.add(function () { if (!mqOn) return; var half = mqHalf; mx += dir * base; base += (.6 - base) * .05; if (mx < -half) mx += half; if (mx > 0) mx -= half; mq.style.transform = 'translate3d(' + mx.toFixed(1) + 'px,0,0)'; });
+  // Bande défilante : vitesse constante (animation CSS), indépendante du défilement de la page
 
   // Recalcule les positions une fois les polices chargées (sinon l'épinglage démarre trop tard)
   var refresh = function () { ST.refresh(); };
