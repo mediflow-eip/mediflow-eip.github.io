@@ -1,10 +1,6 @@
-# Photos 360° de la visite
+# Images du trajet
 
-Photos équirectangulaires de Poly Haven (licence CC0, https://polyhaven.com) :
+6 scènes (1536 × 864) et leur version mobile (960 × 540) :
+1-quai, 2-pharmacie, 3-preparation, 4-ascenseur, 5-salle-de-soins, 6-chambre.
 
-- pharmacie.jpg : Gear Store (Dimitrios Savva, Jarod Guest)
-- salle-de-soins.jpg : Hospital Room (Oliksiy Yakovlyev)
-- chambre-214.jpg : Hospital Room 2 (Dimitrios Savva, Jarod Guest)
-
-Chaque photo existe en 4096 × 2048 et en 2048 × 1024 (-mobile.jpg).
-Les flèches et repères se règlent dans index.html (tableau PANOS : u et v, position de 0 à 1 dans la photo).
+Les repères (pastilles) se règlent dans index.html : left / top en pourcentage sur chaque scène.
