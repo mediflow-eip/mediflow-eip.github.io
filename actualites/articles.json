@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "recherche-sites-pilotes",
+    "date": "2026-12-08",
+    "tag": "Bêta-test",
+    "titre": "Nous cherchons des établissements pilotes pour le printemps 2027",
+    "resume": "Pharmacies hospitalières et services de soins : testez Mediflow sur le terrain et construisez-le avec nous.",
+    "paragraphes": [
+      "Mediflow entre dans sa phase de bêta-test au printemps 2027. Pour que les logiciels collent à la réalité des services, nous cherchons des établissements prêts à les essayer dans leur quotidien.",
+      "Nous nous adressons aux pharmacies hospitalières, aux préparateur·rices, aux équipes de transport et aux services de soins. Vos soignant·es et pharmacien·nes testent Mediflow, et chaque retour change le produit.",
+      "Pas besoin de tout adopter d'un coup : un établissement peut commencer par un seul logiciel, par exemple Stock pour la pharmacie ou Dose pour un service, puis ajouter les autres quand il le souhaite.",
+      "Vous êtes intéressé·e ? Écrivez-nous depuis le formulaire de contact du site, nous vous répondons rapidement."
+    ],
+    "lien": { "texte": "Nous contacter", "href": "#contact" }
+  },
+  {
+    "slug": "prototype-en-ligne",
+    "date": "2026-12-08",
+    "tag": "Prototype",
+    "titre": "Essayez le prototype de Mediflow dans votre navigateur",
+    "resume": "Connexion, stock, transport et administration au patient : le prototype se teste en ligne, avec des données fictives.",
+    "paragraphes": [
+      "Le prototype de Mediflow est accessible en ligne, sans installation. Il réunit les quatre logiciels de la suite : Core, Stock, Transit et Dose.",
+      "Vous pouvez y suivre une boîte de médicament de son entrée en stock jusqu'au patient : réception à la pharmacie, préparation, transport vers le service, puis vérification au lit du patient par scan.",
+      "Toutes les données sont fictives : aucun patient réel, aucun établissement réel. Le prototype sert à recueillir vos avis avant le bêta-test."
+    ],
+    "lien": { "texte": "Ouvrir le prototype", "href": "@prototype" }
+  },
+  {
+    "slug": "site-en-ligne",
+    "date": "2026-12-08",
+    "tag": "Lancement",
+    "titre": "Le site de Mediflow est en ligne",
+    "resume": "Suivez le trajet d'un médicament, de la livraison à la pharmacie jusqu'au patient, et découvrez les quatre logiciels qui le tracent.",
+    "paragraphes": [
+      "Mediflow a désormais son site. Il présente le projet simplement : comment un médicament circule dans un hôpital, et comment nos logiciels en gardent la trace à chaque étape.",
+      "Le site suit ce trajet en sept étapes, de la livraison à la pharmacie jusqu'à l'administration au patient, puis présente la suite : Core pour les comptes et les droits, Stock pour la pharmacie, Transit pour le transport et Dose pour les services de soins.",
+      "Une démonstration montre aussi comment Dose bloque une erreur au lit du patient, avant qu'elle n'arrive."
+    ],
+    "lien": { "texte": "Voir le trajet du médicament", "href": "#trajet" }
+  }
+]

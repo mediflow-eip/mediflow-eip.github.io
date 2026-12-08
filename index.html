@@ -895,6 +895,54 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 .tour.hosp-on .hud { z-index: 3; }
 @media (max-width: 860px) { .tour.hosp-on .tour-track { height: 700vh; } .tpin b { font-size: 11px; padding: 5px 8px; } }
 @media (prefers-reduced-motion: reduce) { .hosp * { animation: none !important; } }
+
+/* ---------- Actualités et contact ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.actus-sec { background: var(--paper); }
+.actu-grid { margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.actu-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.actu-card:hover { border-color: var(--sar); transform: translateY(-2px); box-shadow: 0 16px 40px -24px rgba(15, 118, 110, .5); }
+.actu-card h3 { font-size: 22px; font-weight: 700; line-height: 1.15; }
+.actu-card p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.actu-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 14px var(--m); color: var(--ink-2); }
+.actu-tag { background: #E3F7F3; color: var(--sar-800); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+.actu-more { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--sar); }
+.actu-more svg { width: 18px; height: 18px; transition: transform .2s; }
+.actu-card:hover .actu-more svg { transform: translateX(3px); }
+.all-actus { display: inline-block; margin-top: 28px; font-weight: 600; color: var(--sar); }
+.contact-sec { background: var(--card); border-top: 1px solid var(--line); }
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
+.contact-mail { margin: 22px 0 0; color: var(--ink-2); }
+.contact-mail a { color: var(--sar); font-weight: 600; }
+.cform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 28px; border-radius: 24px; background: var(--paper); border: 1px solid var(--line); }
+.cform .full { grid-column: 1 / -1; }
+.cform label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+.cform label small { font-weight: 400; color: var(--ink-2); }
+.cform input, .cform select, .cform textarea { font: 16px var(--f); color: var(--ink); padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); width: 100%; }
+.cform textarea { min-height: 140px; resize: vertical; }
+.cform input:focus, .cform select:focus, .cform textarea:focus { outline: none; border-color: var(--sar); box-shadow: 0 0 0 3px rgba(94, 234, 212, .35); }
+.cform button { justify-self: start; font: 600 16px var(--f); padding: 14px 24px; border-radius: 999px; border: 0; cursor: pointer; background: var(--sar); color: #fff; }
+.cform button:hover { background: var(--sar-800); }
+.cform button[disabled], .nl button[disabled] { opacity: .6; cursor: wait; }
+.msg { margin: 0; font-size: 15px; min-height: 1.4em; }
+.msg.ok { color: var(--ok-tx); }
+.msg.err { color: var(--err-tx); }
+.msg a { color: inherit; }
+.news-box { margin-top: 32px; padding: 24px; border-radius: 22px; background: var(--deep); color: var(--on-deep); }
+.news-box h3 { font-size: 22px; color: #fff; }
+.news-box p { margin: 6px 0 14px; color: var(--on-deep-2); font-size: 15px; }
+.nl { display: flex; flex-wrap: wrap; gap: 10px; }
+.nl input[type=email] { flex: 1 1 200px; min-width: 0; font: 16px var(--f); padding: 12px 16px; border-radius: 999px; border: 1.5px solid rgba(94, 234, 212, .3); background: rgba(255, 255, 255, .06); color: #fff; }
+.nl input[type=email]::placeholder { color: var(--on-deep-2); }
+.nl input[type=email]:focus { outline: none; border-color: var(--sar-300); }
+.nl button { font: 600 16px var(--f); padding: 12px 22px; border-radius: 999px; border: 0; cursor: pointer; background: linear-gradient(135deg, #99F6E4, #2DD4BF 55%, #14B8A6); color: #04110F; }
+.nl .msg { flex-basis: 100%; }
+.nl .msg.ok { color: #99F6E4; }
+.nl .msg.err { color: #FCA5A5; }
+@media (max-width: 900px) { .actu-grid, .contact { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+@media (max-width: 560px) { .cform { grid-template-columns: minmax(0, 1fr); padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { .actu-card, .actu-more svg { transition: none; } .actu-card:hover { transform: none; } }
 </style>
 </head>
 <body>
@@ -929,6 +977,8 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
       <a href="#logiciels">Les logiciels</a>
       <a href="#demo">Démonstration</a>
       <a href="#securite">Sécurité</a>
+      <a href="#actus">Actualités</a>
+      <a href="#contact">Contact</a>
     </nav>
     <a class="btn sm pri" href="#pilote">Devenir pilote</a>
   </div>
@@ -1159,6 +1209,54 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
         <div><span class="pi"><svg><use href="#i-box"/></svg></span><b>Votre circuit, pas un modèle</b><span>Vos emplacements, vos services, vos règles de catégories.</span></div>
         <div><span class="pi"><svg><use href="#i-link"/></svg></span><b>Commencez petit</b><span>Un seul logiciel pour démarrer, les autres quand vous voulez.</span></div>
       </div>
+    </div>
+  </section>
+  <!-- ==================== ACTUALITÉS ==================== -->
+  <section class="sec actus-sec" id="actus" aria-labelledby="h-actus">
+    <div class="wrap">
+      <div class="sh rv"><span class="kicker">Actualités</span>
+      <h2 id="h-actus" class="split2">Les nouvelles <span class="grad">du projet.</span></h2></div>
+      <div class="actu-grid">
+        <!--ACTUS-->
+        <a class="actu-card" href="actualites/recherche-sites-pilotes/"><span class="actu-meta"><span class="actu-tag">Bêta-test</span><time datetime="2026-12-08">8 décembre 2026</time></span><h3>Nous cherchons des établissements pilotes pour le printemps 2027</h3><p>Pharmacies hospitalières et services de soins : testez Mediflow sur le terrain et construisez-le avec nous.</p><span class="actu-more">Lire l'article <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="actu-card" href="actualites/prototype-en-ligne/"><span class="actu-meta"><span class="actu-tag">Prototype</span><time datetime="2026-12-08">8 décembre 2026</time></span><h3>Essayez le prototype de Mediflow dans votre navigateur</h3><p>Connexion, stock, transport et administration au patient : le prototype se teste en ligne, avec des données fictives.</p><span class="actu-more">Lire l'article <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="actu-card" href="actualites/site-en-ligne/"><span class="actu-meta"><span class="actu-tag">Lancement</span><time datetime="2026-12-08">8 décembre 2026</time></span><h3>Le site de Mediflow est en ligne</h3><p>Suivez le trajet d&#x27;un médicament, de la livraison à la pharmacie jusqu&#x27;au patient, et découvrez les quatre logiciels qui le tracent.</p><span class="actu-more">Lire l'article <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <!--/ACTUS-->
+      </div>
+      <a class="all-actus" href="actualites/">Toutes les actualités →</a>
+    </div>
+  </section>
+
+  <!-- ==================== CONTACT ==================== -->
+  <section class="sec contact-sec" id="contact" aria-labelledby="h-contact">
+    <div class="wrap contact">
+      <div>
+        <div class="sh rv"><span class="kicker">Contact</span>
+        <h2 id="h-contact" class="split2">Une question, <span class="grad">un projet pilote ?</span></h2>
+        <p class="intro">Écrivez-nous : l'équipe Mediflow vous répond rapidement.</p></div>
+        <p class="contact-mail">Ou directement : <a href="mailto:mediflow.eip@gmail.com">mediflow.eip@gmail.com</a></p>
+        <div class="news-box">
+          <h3>Recevoir les nouvelles de Mediflow</h3>
+          <p>Un mail quand il y a du nouveau, pas plus d'un par mois. Désinscription en répondant simplement au mail.</p>
+          <form class="nl" data-form="newsletter" novalidate>
+            <label class="sr" for="nl-mail">Votre adresse mail</label>
+            <input id="nl-mail" type="email" name="email" placeholder="votre@adresse.fr" autocomplete="email" required>
+            <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="submit">S'inscrire</button>
+            <p class="msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+      <form class="cform" data-form="contact" novalidate>
+        <label>Nom<input type="text" name="nom" autocomplete="name" required></label>
+        <label>Adresse mail<input type="email" name="email" autocomplete="email" required></label>
+        <label><span>Établissement <small>(facultatif)</small></span><input type="text" name="etablissement" autocomplete="organization"></label>
+        <label>Sujet<select name="sujet"><option>Devenir site pilote</option><option>Question sur Mediflow</option><option>Presse ou partenariat</option><option>Autre</option></select></label>
+        <label class="full">Message<textarea name="message" required></textarea></label>
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="full">Envoyer le message</button>
+        <p class="msg full" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </main>
@@ -1652,6 +1750,70 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
   // Température : petite variation vivante
   var tt = [4.3, 4.4, 4.2, 4.5, 4.3, 4.4];
   var ti = 0; setInterval(function () { if (document.hidden || !$('#temp')) return; ti = (ti + 1) % tt.length; var el = $('#temp'); if (el) el.textContent = String(tt[ti]).replace('.', ',') + ' °C'; }, 1800);
+})();
+</script>
+<script>
+/* Formulaires (newsletter, contact) envoyés par FormSubmit vers la boîte mail de l'équipe. */
+(function () {
+  'use strict';
+  var BOITE = 'mediflow.eip@gmail.com';
+  var ENVOI = 'https://formsubmit.co/ajax/' + BOITE;
+  var SUJETS = { newsletter: 'Mediflow · nouvelle inscription à la newsletter', contact: 'Mediflow · nouveau message de contact' };
+
+  function dire(el, txt, cls, mailto) {
+    el.className = 'msg ' + (cls || '');
+    el.textContent = txt;
+    if (mailto) {
+      el.appendChild(document.createTextNode(' '));
+      var a = document.createElement('a');
+      a.href = 'mailto:' + BOITE + '?subject=' + encodeURIComponent(mailto);
+      a.textContent = 'Écrire directement à ' + BOITE;
+      el.appendChild(a);
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('form[data-form]'), function (form) {
+    var type = form.getAttribute('data-form');
+    var msg = form.querySelector('.msg');
+    var bouton = form.querySelector('button[type=submit]');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        var bad = form.querySelector(':invalid');
+        dire(msg, bad && bad.type === 'email' ? 'Cette adresse mail ne semble pas valide.' : 'Merci de remplir les champs obligatoires.', 'err');
+        if (bad) bad.focus();
+        return;
+      }
+      var champs = {};
+      Array.prototype.forEach.call(form.elements, function (el) { if (el.name) champs[el.name] = el.value.trim(); });
+      if (champs._honey) return;
+      delete champs._honey;
+      champs._subject = SUJETS[type] || 'Mediflow · formulaire du site';
+      champs._template = 'table';
+      champs.page = location.href;
+      bouton.disabled = true;
+      dire(msg, 'Envoi…');
+      fetch(ENVOI, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(champs) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || 'refus'); }); })
+        .then(function () {
+          form.reset();
+          dire(msg, type === 'newsletter' ? 'C\'est noté, vous recevrez nos prochaines nouvelles.' : 'Merci, votre message est bien parti. Nous vous répondons rapidement.', 'ok');
+        })
+        .catch(function () {
+          dire(msg, 'L\'envoi n\'a pas fonctionné.', 'err', type === 'newsletter' ? 'Inscription à la newsletter' : 'Contact depuis le site');
+        })
+        .then(function () { bouton.disabled = false; });
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
+    b.addEventListener('click', function () {
+      var url = b.getAttribute('data-copy'), txt = b.textContent;
+      var fini = function () { b.textContent = 'Lien copié'; setTimeout(function () { b.textContent = txt; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(fini, function () { prompt('Copiez ce lien :', url); });
+      else prompt('Copiez ce lien :', url);
+    });
+  });
 })();
 </script>
 </body>

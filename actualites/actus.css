@@ -1,0 +1,79 @@
+:root {
+  --ink: #151C1C; --ink-2: #4F5D5D; --line: #DCE7E5; --paper: #F3F8F7; --card: #FFFFFF;
+  --deep: #041311; --on-deep: #EAF6F4; --on-deep-2: #A3BFBB;
+  --sar: #0F766E; --sar-300: #5EEAD4; --sar-800: #115E59; --err-tx: #991B1B; --ok-tx: #2E6312;
+  --f: "Atkinson Hyperlegible Next", Verdana, Arial, sans-serif;
+  --m: "Atkinson Hyperlegible Mono", Consolas, "Courier New", monospace;
+  --display: "Bricolage Grotesque", "Atkinson Hyperlegible Next", Verdana, sans-serif;
+  --gut: max(16px, env(safe-area-inset-left, 0px)); --gut-r: max(16px, env(safe-area-inset-right, 0px));
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--f); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut-r); }
+a { color: var(--sar); }
+:focus-visible { outline: 3px solid var(--sar-300); outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.top { background: var(--deep); color: var(--on-deep); position: sticky; top: 0; z-index: 10; }
+.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--on-deep); text-decoration: none; font: 800 20px var(--display); letter-spacing: -.02em; }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.top nav { margin-left: auto; display: flex; gap: 4px; }
+.top nav a { color: var(--on-deep-2); text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 12px; border-radius: 999px; }
+.top nav a:hover { color: #fff; background: rgba(94, 234, 212, .1); }
+
+h1, h2 { font-family: var(--display); letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; margin: 0; }
+.kicker { font-family: var(--m); font-size: 14px; color: var(--sar); display: flex; align-items: center; gap: 10px; }
+.kicker::before { content: ""; width: 26px; height: 2px; background: currentColor; }
+
+.liste { padding-block: 72px 96px; }
+.liste h1 { font-size: clamp(36px, 6vw, 64px); margin: 16px 0 40px; }
+
+.actu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.actu-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.actu-card:hover { border-color: var(--sar); transform: translateY(-2px); box-shadow: 0 16px 40px -24px rgba(15, 118, 110, .5); }
+.actu-card h2, .actu-card h3 { font-size: 22px; font-weight: 700; }
+.actu-card p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.actu-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 14px var(--m); color: var(--ink-2); }
+.actu-tag { background: #E3F7F3; color: var(--sar-800); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+.actu-more { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--sar); }
+.actu-more svg { width: 18px; height: 18px; transition: transform .2s; }
+.actu-card:hover .actu-more svg { transform: translateX(3px); }
+
+.art { max-width: 760px; padding-block: 48px 96px; }
+.back { display: inline-block; margin-bottom: 28px; font-weight: 600; text-decoration: none; }
+.art h1 { font-size: clamp(32px, 5.4vw, 54px); margin: 16px 0 18px; }
+.chapo { font-size: 20px; color: var(--ink-2); margin: 0 0 28px; }
+.art > p { margin: 0 0 18px; }
+.cta { margin-top: 28px !important; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px; background: var(--sar); color: #fff; font-weight: 600; text-decoration: none; }
+.btn:hover { background: var(--sar-800); }
+.share { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 40px 0 0; padding-top: 22px; border-top: 1px solid var(--line); }
+.share span { font: 14px var(--m); color: var(--ink-2); margin-right: 4px; }
+.share a, .share button { font: 600 15px var(--f); padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer; }
+.share a:hover, .share button:hover { border-color: var(--ink); }
+
+.news-box { margin-top: 56px; padding: 28px; border-radius: 24px; background: var(--deep); color: var(--on-deep); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.news-box h2 { font-size: 26px; color: #fff; }
+.news-box p { margin: 8px 0 0; color: var(--on-deep-2); font-size: 15px; }
+.nl { display: flex; flex-wrap: wrap; gap: 10px; }
+.nl input[type=email] { flex: 1 1 200px; min-width: 0; font: 16px var(--f); padding: 13px 16px; border-radius: 999px; border: 1.5px solid rgba(94, 234, 212, .3); background: rgba(255, 255, 255, .06); color: #fff; }
+.nl input[type=email]::placeholder { color: var(--on-deep-2); }
+.nl button { font: 600 16px var(--f); padding: 13px 22px; border-radius: 999px; border: 0; cursor: pointer; background: linear-gradient(135deg, #99F6E4, #2DD4BF 55%, #14B8A6); color: #04110F; }
+.nl button[disabled] { opacity: .6; cursor: wait; }
+.nl .msg { flex-basis: 100%; margin: 0; font-size: 15px; min-height: 1.4em; }
+.nl .msg.ok { color: #99F6E4; }
+.nl .msg.err { color: #FCA5A5; }
+.nl .msg a { color: inherit; }
+
+footer { background: var(--deep); color: var(--on-deep-2); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 30px calc(30px + env(safe-area-inset-bottom, 0px)); }
+footer .brand { font-size: 17px; }
+
+@media (max-width: 700px) {
+  .news-box { grid-template-columns: minmax(0, 1fr); padding: 22px; }
+  .top nav a { padding: 8px 10px; }
+  .liste { padding-block: 48px 72px; }
+}
+@media (prefers-reduced-motion: reduce) { .actu-card, .actu-more svg { transition: none; } .actu-card:hover { transform: none; } }
