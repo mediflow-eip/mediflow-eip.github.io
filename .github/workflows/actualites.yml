@@ -1,0 +1,63 @@
+# Génère les pages d'actualités dès que actualites/articles.json change sur main.
+# Il suffit de modifier ce fichier sur GitHub (crayon « Edit ») : les pages, les images
+# d'aperçu LinkedIn et les cartes de la page d'accueil sont recréées et publiées.
+name: Actualités
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - actualites/articles.json
+      - outils/actus.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualites
+  cancel-in-progress: false
+
+jobs:
+  generer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer Pillow (images d'aperçu)
+        run: pip install --quiet pillow
+
+      - name: Vérifier articles.json
+        run: |
+          python - <<'EOF'
+          import json, sys
+          try:
+              arts = json.load(open('actualites/articles.json', encoding='utf-8'))
+          except json.JSONDecodeError as e:
+              sys.exit(f"::error file=actualites/articles.json,line={e.lineno},col={e.colno}::JSON invalide : {e.msg} (virgule ou guillemet oublié ?)")
+          champs = ['slug', 'date', 'tag', 'titre', 'resume', 'paragraphes']
+          for i, a in enumerate(arts, 1):
+              manque = [c for c in champs if not a.get(c)]
+              if manque:
+                  sys.exit(f"::error file=actualites/articles.json::Article {i} : il manque {', '.join(manque)}")
+          print(len(arts), 'articles valides')
+          EOF
+
+      - name: Générer les pages
+        run: python outils/actus.py
+
+      - name: Publier
+        run: |
+          git add -A actualites index.html
+          if git diff --cached --quiet; then
+            echo "Rien à publier."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualités : pages régénérées"
+          git push
