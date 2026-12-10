@@ -1,5 +1,33 @@
 [
   {
+    "slug": "qui-sommes-nous",
+    "date": "2026-12-08",
+    "tag": "Le projet",
+    "titre": "Bonjour, nous sommes Mediflow",
+    "resume": "Entre la pharmacie de l’hôpital et le lit du patient, un médicament passe par de nombreuses mains. À chaque étape, une information peut se perdre.",
+    "paragraphes": [
+      "Prescription, validation pharmaceutique, préparation, dispensation, administration, gestion des stocks : le circuit du médicament mobilise plusieurs métiers, et souvent plusieurs outils qui ne communiquent pas entre eux. Ressaisies, transmissions papier, ruptures découvertes trop tard.",
+      "Selon le rapport d’activité 2025 de l’ANSM, l’agence a reçu cette année-là 3 409 signalements d’erreurs médicamenteuses, 3 887 signalements de ruptures de stock ou de risques de rupture et 2 408 signalements de défauts de qualité sur des médicaments, et 40 rappels de lots ont été effectués à l’échelle nationale.",
+      "Nous sommes Mediflow, une équipe de quatre étudiants d’Epitech, promotion PGE 2028. Dans le cadre de notre EIP (notre projet de fin de scolarité), nous travaillons sur des outils informatiques pour simplifier la circulation du médicament, d’abord au sein de l’hôpital, puis entre établissements.",
+      "Dans les prochains mois, nous partagerons ici le circuit du médicament décrypté étape par étape, l’actualité du secteur (pénuries, rappels de lots), des portraits de celles et ceux qui font vivre la pharmacie hospitalière et bien sûr l’avancement de notre projet, parce que ce sont les retours des professionnels du terrain qui font avancer ce type d’outil dans la bonne direction.",
+      "Vous travaillez en pharmacie hospitalière ou dans un service de soins ? Dites-nous quelle étape du circuit vous pose le plus de difficultés au quotidien, ou posez-nous vos questions depuis le formulaire de contact."
+    ],
+    "lien": { "texte": "Nous contacter", "href": "#contact" }
+  },
+  {
+    "slug": "questionnaire-prealable",
+    "date": "2026-12-08",
+    "tag": "Questionnaire",
+    "titre": "Le premier questionnaire !",
+    "resume": "Aidez-nous à améliorer Mediflow en apportant vos retours de professionnels de santé et ajoutez votre pierre à l'édifice !",
+    "paragraphes": [
+      "Voici le premier questionnaire d'information. Le but de ce dernier est de vous présenter le projet et de vous permettre de nous fournir votre expérience et votre vécu autour du circuit du médicament.",
+      "D'autres questionnaires suivront au cours des prochains mois, avec des questions plus précises, et des exemples plus pertinents, chacun permettant d'améliorer un peu plus le projet, pour passer d'une simple idée à un outil fonctionnel.",
+      "N'hésitez pas à répondre à celui-ci, et à nous poser toutes les questions que vous voudriez nous poser. Votre retour compte pour beaucoup."
+    ],
+    "lien": { "texte": "Répondre au questionnaire", "href": "https://forms.gle/4S123c5TagsXebKt9" }
+  },
+  {
     "slug": "recherche-sites-pilotes",
     "date": "2026-12-08",
     "tag": "Bêta-test",
