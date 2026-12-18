@@ -11,7 +11,7 @@ Projet EIP · Epitech · 2026–2027.
 Tout se fait sur GitHub, depuis le navigateur :
 
 1. Ouvrir `actualites/articles.json` et cliquer sur le crayon (Edit).
-2. Copier un article existant tout en haut de la liste et remplacer : `slug` (l'adresse, en minuscules avec des tirets), `date` (`AAAA-MM-JJ`), `tag`, `titre`, `resume`, `paragraphes`, et le bouton facultatif `lien` (`#contact`, `#trajet` ou `@prototype`).
+2. Copier un article existant tout en haut de la liste et remplacer : `slug` (l'adresse, en minuscules avec des tirets), `date` (`AAAA-MM-JJ`), `tag`, `titre`, `resume`, `paragraphes`, et le bouton facultatif `lien` (`#contact`, `#trajet` ou `@prototype`). Pour un intertitre dans `paragraphes`, commencer la ligne par `## `, ou écrire une ligne courte numérotée comme `1. Prescription` (sans point final).
 3. Cliquer sur « Commit changes ».
 
 L'action « Actualités » (onglet Actions) génère alors la page, l'image d'aperçu LinkedIn et les cartes de la page d'accueil. Environ une minute après, l'article est en ligne sur `https://mediflow-eip.github.io/actualites/<slug>/`, le lien à coller sur LinkedIn. Si le fichier contient une erreur (virgule ou guillemet oublié), l'action échoue et indique la ligne.

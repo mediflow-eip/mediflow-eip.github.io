@@ -105,10 +105,19 @@ def carte(a, href, h='h3'):
             f'<path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>')
 
 
+def bloc(p):
+    """Un paragraphe, ou un intertitre : « ## Titre », ou une ligne courte numérotée « 1. Titre » sans point final."""
+    if p.startswith('## '):
+        return f'  <h2>{E(p[3:].strip())}</h2>'
+    if re.match(r'^\d+\.\s', p) and len(p) <= 70 and not p.rstrip().endswith(('.', '!', '?', ':')):
+        return f'  <h2>{E(p)}</h2>'
+    return f'  <p>{E(p)}</p>'
+
+
 def page_article(a, site, proto, image):
     vr = '../../'
     url = f'{site}/actualites/{a["slug"]}/'
-    paras = '\n'.join(f'  <p>{E(p)}</p>' for p in a['paragraphes'])
+    paras = '\n'.join(bloc(p) for p in a['paragraphes'])
     cta = ''
     if a.get('lien'):
         cta = f'  <p class="cta"><a class="btn" href="{E(lien(a["lien"]["href"], vr, proto))}">{E(a["lien"]["texte"])}</a></p>\n'

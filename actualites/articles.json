@@ -1,4 +1,29 @@
 [
+    {
+    "slug": "circuit-du-medicament",
+    "date": "2026-12-17",
+    "tag": "Circuit décrypté",
+    "titre": "Le circuit du médicament à l’hôpital en 6 étapes",
+    "resume": "Avant d’arriver jusqu’au patient, un médicament à l’hôpital franchit six étapes. Chacune a ses métiers, ses contrôles et ses risques.",
+    "paragraphes": [
+      "La plupart d’entre nous n’en voient que la dernière : l’infirmier ou l’infirmière qui apporte le traitement. Pourtant, tout commence bien avant, à la pharmacie de l’établissement.",
+      "1. Approvisionnement et stockage",
+      "La pharmacie de l’hôpital (PUI) commande les médicaments, les réceptionne et les stocke. Elle surveille les péremptions, les ruptures et les rappels de lots.",
+      "2. Prescription",
+      "Le ou la médecin prescrit le traitement : médicament, dose, voie, fréquence, durée. Idéalement de façon informatisée, pour éviter les recopies.",
+      "3. Analyse pharmaceutique",
+      "Le pharmacien ou la pharmacienne vérifie la prescription : dose, interactions, contre-indications, allergies, et peut proposer une modification à la personne qui l’a rédigée.",
+      "4. Préparation et délivrance",
+      "La pharmacie prépare les traitements (doses par patient, préparations spécifiques comme les chimiothérapies) puis les délivre au service.",
+      "5. Transport",
+      "Les médicaments rejoignent les services dans des conditions qui préservent leur qualité : chaîne du froid, sécurisation des stupéfiants, traçabilité.",
+      "6. Administration et surveillance",
+      "Avant chaque prise, l’infirmier ou l’infirmière vérifie la règle des 5 B : bon patient, bon médicament, bonne dose, bonne voie, bon moment, puis administre, trace la prise, puis l’équipe surveille les effets du traitement.",
+      "Six étapes, plusieurs métiers, et une information qui doit passer de main en main sans se perdre. Chez Mediflow, c’est ce passage de relais que nous voulons simplifier.",
+      "Vous travaillez à l’hôpital ? Dites-nous si ce découpage correspond à ce que vous vivez et quelle étape mérite selon vous le plus d’attention, depuis le formulaire de contact."
+    ],
+    "lien": { "texte": "Nous contacter", "href": "#contact" }
+  },
   {
     "slug": "qui-sommes-nous",
     "date": "2026-12-08",

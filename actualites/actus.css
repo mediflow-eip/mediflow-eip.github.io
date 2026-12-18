@@ -46,6 +46,7 @@ h1, h2 { font-family: var(--display); letter-spacing: -.03em; line-height: 1.08;
 .art h1 { font-size: clamp(32px, 5.4vw, 54px); margin: 16px 0 18px; }
 .chapo { font-size: 20px; color: var(--ink-2); margin: 0 0 28px; }
 .art > p { margin: 0 0 18px; }
+.art > h2 { font-size: 22px; line-height: 1.25; margin: 34px 0 10px; }
 .cta { margin-top: 28px !important; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px; background: var(--sar); color: #fff; font-weight: 600; text-decoration: none; }
 .btn:hover { background: var(--sar-800); }
